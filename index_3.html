@@ -1,0 +1,1248 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Joystick.kg</title>
+<meta name="claude:search" content="Касса и склад магазина аксессуаров и PlayStation: продажи, возвраты, закупки, остатки, цены и журнал операций, сканер штрихкодов. Оранжевое мобильное приложение-касса с витриной для клиентов.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style id="css">
+/* Layout: one link, two faces — client storefront (photo grid) and owner's register app (orange bar, Главная/Товары/Журнал, round action grid) */
+:root{
+  --bg:#f6f4f2; --surface:#ffffff; --line:#e7e2de; --fg:#1d1a18; --muted:#6e6762;
+  --tint:#f0602e; --tint-ink:#ffffff; --tint-soft:#fdebe3; --ps:#2f5bd8; --ps-soft:#e6ecff;
+  --good:#1d8a4e; --bad:#c43b3b; --scrim:rgb(20 12 8 / .5);
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141211; --surface:#1e1b19; --line:#322d2a; --fg:#f2eeeb; --muted:#a59d97;
+  --tint:#ff7a47; --tint-ink:#1a0e08; --tint-soft:#3b2117; --ps:#7397ff; --ps-soft:#1c2548; --good:#4cc683; --bad:#ff7a7a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141211; --surface:#1e1b19; --line:#322d2a; --fg:#f2eeeb; --muted:#a59d97;
+  --tint:#ff7a47; --tint-ink:#1a0e08; --tint-soft:#3b2117; --ps:#7397ff; --ps-soft:#1c2548; --good:#4cc683; --bad:#ff7a7a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--tint)}
+.gut{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--tint);color:var(--tint-ink)}
+.top-in{padding-block:12px;display:flex;align-items:center;gap:10px}
+.top h1{font-family:var(--display);font-weight:700;font-size:20px;margin:0;flex:1;min-width:0}
+.top h1 span{opacity:.75}
+.pill{font:700 13px var(--body);color:var(--tint-ink);background:none;text-decoration:none;border:1.5px solid currentColor;padding:6px 11px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.nav{display:flex;gap:4px}
+.nav button{flex:1;font:700 13px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--tint-ink);opacity:.7;background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px 9px;cursor:pointer}
+.nav button[aria-selected="true"]{opacity:1;border-bottom-color:currentColor}
+.wrap{padding-block:16px 110px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.card h2{font-family:var(--display);font-weight:500;font-size:17px;margin:0;padding:14px 16px 4px}
+.periods{display:flex;border-bottom:1px solid var(--line)}
+.periods button{flex:1;font:700 13px var(--body);text-transform:uppercase;letter-spacing:.03em;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:12px 2px;cursor:pointer}
+.periods button[aria-pressed="true"]{color:var(--tint);border-bottom-color:var(--tint)}
+.chart{padding:12px 12px 4px}
+.chart svg{display:block;width:100%;height:150px}
+.kv{display:grid;grid-template-columns:1fr 1fr}
+.kv div{padding:12px 16px;border-top:1px solid var(--line);min-width:0}
+.kv div.full{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.kv small{display:block;color:var(--muted);font-size:13px}
+.kv b{font-family:var(--display);font-weight:500;font-size:18px;font-variant-numeric:tabular-nums}
+.kv .full small{display:inline}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--tint-soft);color:var(--fg);font-size:14px}
+.banner span{flex:1 1 200px;min-width:0}
+.banner.ok{background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px}
+.tab{font:600 15px var(--body);border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.tab small{font-weight:500;font-size:12px}
+.tab[aria-selected="true"]{background:var(--tint);color:var(--tint-ink)}
+.tab.ps[aria-selected="true"]{background:var(--ps);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--tint-soft);border-color:var(--tint);color:var(--tint)}
+.chip b{font-weight:500;color:var(--muted);margin-left:4px}
+input,select{font:500 15px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.row:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.btn{font:700 14px var(--body);border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--tint);color:var(--tint-ink);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn[disabled]{opacity:.55;cursor:default}
+.list{display:flex;flex-direction:column;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;padding:12px 14px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:var(--tint-soft)}
+.row.g{grid-template-columns:56px minmax(0,1fr) auto}
+.row.g .name,.row.g .meta{grid-column:2}
+.row.g .right{grid-column:3}
+.thumb{grid-row:1/3;grid-column:1;width:56px;height:56px;border-radius:10px;background:var(--tint-soft);object-fit:cover;display:grid;place-items:center;color:var(--tint);overflow:hidden}
+.thumb svg{width:24px;height:24px}
+.name{font-weight:700;overflow-wrap:anywhere}
+.meta{grid-column:1;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.right{grid-row:1/3;grid-column:2;text-align:right;font-variant-numeric:tabular-nums}
+.right strong{font-family:var(--display);font-weight:500;font-size:16px;display:block;white-space:nowrap}
+.right span{font-size:12px;font-weight:600}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--tint-soft);color:var(--tint)}
+.tag.ps{background:var(--ps-soft);color:var(--ps)}
+.tag.ex{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.stock{font-weight:700} .stock.low{color:var(--bad)}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);min-height:18px;text-align:center}
+.fab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--tint);color:var(--tint-ink);font:400 34px/1 var(--body);cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0 / .25);z-index:8}
+.fab.bc{right:calc(92px + env(safe-area-inset-right,0px));width:52px;height:52px;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--tint);border:2px solid var(--tint);display:grid;place-items:center}
+.fab.bc svg{width:26px;height:26px}
+.sheet{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.panel{background:var(--surface);color:var(--fg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-height:92%;overflow:auto;box-sizing:border-box}
+@media (min-width:640px){.sheet{align-items:center}.panel{border-radius:20px}}
+.panel h2{font-family:var(--display);font-weight:500;font-size:18px;margin:0}
+.actgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px}
+@media (min-width:460px){.actgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.act{background:none;border:0;color:var(--fg);font:600 12px/1.25 var(--body);display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;text-align:center;padding:0}
+.act i{width:58px;height:58px;max-width:100%;border-radius:50%;border:2px solid var(--tint);color:var(--tint);display:grid;place-items:center;font-style:normal}
+.act svg{width:26px;height:26px}
+.act:hover i{background:var(--tint-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.calc{font-size:14px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.actions div{display:flex;gap:8px;margin-left:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar input{flex:1 1 200px;min-width:0}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1;min-width:0}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+#live{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}#live video{flex:1;min-height:0;width:100%;object-fit:cover}#live .frame{position:absolute;left:8%;right:8%;top:50%;height:150px;transform:translateY(-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax rgb(0 0 0 / .45);pointer-events:none}#live .frame.hit{border-color:#4cc683}#live .lbar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;background:linear-gradient(transparent,rgb(0 0 0 / .8))}#live .lmsg{color:#fff;text-align:center;font-weight:600;min-height:1.4em}#live .lrow{display:flex;gap:10px;justify-content:center}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .pv{width:84px;height:84px;border-radius:12px;background:var(--tint-soft);flex:none;display:grid;place-items:center;color:var(--tint);overflow:hidden}
+.photo .pv img{width:100%;height:100%;object-fit:cover}
+.photo .pv svg{width:30px;height:30px}
+.photo div{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:flex-start}
+.found{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}
+.found .thumb{width:72px;height:72px;grid-row:auto}
+.found .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.found .acts .btn{flex:1 1 auto}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* ---- storefront ---- */
+.shero{padding-block:4px 18px;display:flex;flex-direction:column;gap:12px}
+.shero p{margin:0;font-size:15px;max-width:52ch;opacity:.92}
+.contacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.contacts .btn{background:var(--tint-ink);color:var(--tint)}
+.contacts .addr{font-size:13px;opacity:.9;user-select:all}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+@media (max-width:440px){.sgrid{grid-template-columns:1fr 1fr;gap:10px}}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;min-width:0}
+.pcard:hover{border-color:var(--tint)}
+.pimg{aspect-ratio:1;width:100%;max-width:100%;background:var(--tint-soft);display:grid;place-items:center;color:var(--tint);overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pimg svg{width:36px;height:36px;opacity:.7}
+.pbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pname{font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.pprice{font-family:var(--display);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+.avail{font-size:12px;font-weight:700}
+.avail.yes{color:var(--good)} .avail.no{color:var(--muted)}
+.big{width:100%;aspect-ratio:1;max-width:100%;border-radius:14px;background:var(--tint-soft);display:grid;place-items:center;color:var(--tint);overflow:hidden}
+.big img{width:100%;height:100%;object-fit:cover}
+.big svg{width:48px;height:48px;opacity:.7}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding-block:8px 24px}
+.toadmin{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;box-shadow:0 6px 18px rgb(0 0 0 / .2)}
+.cline{display:grid;grid-template-columns:minmax(0,1fr) 58px 84px 34px;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.cline:first-child{border-top:0}
+.cline input{padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.cline input[readonly]{background:transparent;border-color:transparent}
+.cline small{display:block;color:var(--muted);font-size:12px}
+.cline small.over{color:var(--bad);font-weight:700}
+.cline .x{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:4px}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) 58px 84px 34px;gap:8px;padding:0 12px;font-size:12px;color:var(--muted);font-weight:600}
+.chead span:nth-child(2),.chead span:nth-child(3){text-align:center}
+.sugg{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit}
+.sugg:first-child{border-top:0}
+.sugg:hover,.sugg:focus-visible{background:var(--tint-soft)}
+.sugg span:first-child{min-width:0;overflow-wrap:anywhere}
+.sugg span:last-child{white-space:nowrap;color:var(--muted);font-size:13px}
+#o-sugg{max-height:320px;overflow-y:auto}
+.sugg-h{padding:8px 12px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tint);background:var(--bg);position:sticky;top:0;z-index:1}
+.total{font-family:var(--display);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+body.cashier .owner-only,body:not(.cashier) .cashier-only{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);padding:12px 16px;border-radius:12px;background:var(--fg);color:var(--bg);font:600 14px/1.35 var(--body);box-shadow:0 8px 24px rgb(0 0 0 / .3);text-align:center}
+#toast.bad{background:var(--bad);color:#fff}
+.oerr{color:var(--bad);font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.row,.pcard{transition:background .15s,border-color .15s}}
+</style>
+<template id="t-shop">
+<div id="shop">
+  <header class="top">
+    <div class="gut">
+      <div class="top-in">
+        <h1>Joystick<span>.kg</span></h1>
+        <a class="pill" href="https://www.instagram.com/joystick.kg" target="_blank" rel="noopener">@joystick.kg</a>
+      </div>
+      <div class="shero">
+        <p>Аксессуары для телефона и всё для PlayStation: часы, наушники, зарядки, диски, геймпады. Бишкек.</p>
+        <div class="contacts" id="sh-contacts"></div>
+      </div>
+    </div>
+  </header>
+  <main class="gut wrap">
+    <div class="card tabs" role="tablist">
+      <button class="tab" id="sh-tab-acc" role="tab" data-sec="acc" aria-selected="true">Аксессуары<small id="sh-cnt-acc">0</small></button>
+      <button class="tab ps" id="sh-tab-ps" role="tab" data-sec="ps" aria-selected="false">PlayStation<small id="sh-cnt-ps">0</small></button>
+    </div>
+    <div class="chips" id="sh-chips"></div>
+    <input id="sh-q" type="search" placeholder="Поиск товара…" autocomplete="off" aria-label="Поиск товара">
+    <div class="sgrid" id="sh-grid"></div>
+    <p class="foot" id="sh-foot"></p>
+  </main>
+  <button class="btn toadmin" id="toAdmin" hidden="">← Админка</button>
+  <div class="sheet" id="sh-sheet" hidden="">
+    <div class="panel" id="sh-panel"></div>
+  </div>
+</div>
+</template>
+<template id="t-admin">
+<div id="admin">
+  <header class="top">
+    <div class="gut">
+      <div class="top-in">
+        <h1>Joystick<span>.kg</span></h1>
+        <span class="pill cashier-only">Касса</span><button class="pill owner-only" id="openShop" type="button">Витрина</button>
+      </div>
+      <nav class="nav" role="tablist">
+        <button role="tab" id="nav-home" data-view="home" aria-selected="true">Главная</button>
+        <button role="tab" id="nav-goods" data-view="goods" aria-selected="false">Товары</button>
+        <button role="tab" id="nav-log" data-view="log" aria-selected="false">Журнал</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="gut wrap">
+    <div class="banner owner-only" id="shopBanner" hidden=""><span id="shopBannerText"></span><button class="btn" type="button" id="bannerPublish">Обновить витрину</button></div>
+
+    <section id="v-home" class="view">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="periods" id="periods">
+            <button data-p="day" aria-pressed="true">День</button>
+            <button data-p="week" aria-pressed="false">Нед.</button>
+            <button data-p="month" aria-pressed="false">Мес.</button>
+            <button data-p="year" aria-pressed="false">Год</button>
+          </div>
+          <div class="chart" id="chart"></div>
+          <div class="kv">
+            <div><small>Количество продаж</small><b id="m-sales">0</b></div>
+            <div><small>Количество возвратов</small><b id="m-rets">0</b></div>
+            <div class="full"><small>Сумма продаж</small><b id="m-sum">0</b></div>
+            <div class="full"><small>Сумма возвратов</small><b id="m-retsum">0</b></div>
+            <div class="full owner-only"><small>Валовая прибыль</small><b id="m-profit">0</b></div>
+            <div class="full owner-only"><small>Приходы по ордерам</small><b id="m-in">0</b></div>
+            <div class="full owner-only"><small>Расходы по ордерам</small><b id="m-out">0</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Склад</h2>
+          <div class="kv">
+            <div class="full"><small>Количество товара</small><b id="s-qty">0</b></div>
+            <div class="full owner-only"><small>Стоимость по закупке</small><b id="s-cost">0</b></div>
+            <div class="full"><small>Стоимость в розничных ценах</small><b id="s-retail">0</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-goods" class="view" hidden="">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card tabs" role="tablist">
+          <button class="tab" id="tab-acc" role="tab" aria-selected="true" data-sec="acc">Аксессуары<small id="cnt-acc">0</small></button>
+          <button class="tab ps" id="tab-ps" role="tab" aria-selected="false" data-sec="ps">PlayStation<small id="cnt-ps">0</small></button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="bar">
+          <input id="q" type="search" placeholder="Поиск по названию или штрихкоду…" autocomplete="off" aria-label="Поиск">
+          <button class="btn owner-only" id="addBtn" type="button">+ Новый товар</button>
+        </div>
+        <div class="card list" id="list"></div>
+      </div>
+    </section>
+
+    <section id="v-log" class="view" hidden="">
+      <div class="card list" id="log"></div>
+    </section>
+
+    <div class="status" id="status" role="status"></div>
+  </main>
+
+  <button class="fab bc" id="fabBc" type="button" aria-label="Товар по штрихкоду"></button>
+  <button class="fab" id="fab" type="button" aria-label="Новая операция">+</button>
+
+  <div class="sheet" id="actSheet" hidden="">
+    <div class="panel"><div class="actgrid" id="actgrid"></div></div>
+  </div>
+
+  <div class="sheet" id="bcSheet" hidden="">
+    <div class="panel">
+      <h2>Товар по штрихкоду</h2>
+      <form class="inrow" id="bcForm" autocomplete="off">
+        <input id="bc-in" inputmode="numeric" placeholder="Отсканируйте или введите код" aria-label="Штрихкод">
+        <button class="btn" type="submit">Найти</button>
+      </form>
+      <span class="btn ghost filebtn" id="bc-cam">Сканировать камерой<input id="bc-photo" type="file" accept="image/*" capture="environment" aria-label="Фото штрихкода"></span>
+      <p class="hint">Сканер штрихкодов (USB или Bluetooth) работает сразу: просто отсканируйте товар на любом экране админки.</p>
+      <div id="bc-res"></div>
+      <div class="actions"><div><button type="button" class="btn ghost" data-close="">Закрыть</button></div></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="itemSheet" hidden="">
+    <form class="panel" id="itemForm" autocomplete="off">
+      <h2 id="itemTitle">Новый товар</h2>
+      <div class="photo">
+        <div class="pv" id="f-pv"></div>
+        <div>
+          <span class="btn ghost filebtn">Добавить фото<input id="f-photo" type="file" accept="image/*" aria-label="Фото товара"></span>
+          <button type="button" class="btn ghost" id="f-photo-del" hidden="">Убрать фото</button>
+        </div>
+      </div>
+      <label>Название<input id="f-name" required="" placeholder="Например, AirPods Pro 2"></label>
+      <div class="grid2">
+        <label>Раздел<select id="f-sec"><option value="acc">Аксессуары</option><option value="ps">PlayStation</option></select></label>
+        <label>Категория<input id="f-cat" list="catList" required="" placeholder="Наушники"></label>
+      </div>
+      <datalist id="catList"></datalist>
+      <label>Штрихкод
+        <span class="inrow"><input id="f-bc" inputmode="numeric" placeholder="необязательно"><span class="btn ghost filebtn">Сканер<input id="f-bc-photo" type="file" accept="image/*" capture="environment" aria-label="Сфотографировать штрихкод"></span></span>
+      </label>
+      <div class="grid2">
+        <label>Закупка, сом<input id="f-cost" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+        <label>Наценка, %<input id="f-mk" type="number" step="1" inputmode="numeric" placeholder="30"></label>
+      </div>
+      <div class="grid2">
+        <label>Цена продажи, сом<input id="f-price" type="number" min="0" step="1" inputmode="numeric" required="" placeholder="0"></label>
+        <label>Остаток, шт<input id="f-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <div class="calc" id="calc"></div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="delBtn">Удалить</button>
+        <div><button type="button" class="btn ghost" data-close="">Отмена</button><button type="submit" class="btn">Сохранить</button></div>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="opSheet" hidden="">
+    <form class="panel" id="opForm" autocomplete="off">
+      <h2 id="opTitle">Продажа</h2>
+      <div id="cartBox" style="display:flex;flex-direction:column;gap:10px">
+        <div class="inrow"><input id="o-find" placeholder="Название или штрихкод" aria-label="Добавить проданный товар" autocomplete="off"><span class="btn ghost filebtn" id="o-cam">Сканер<input id="o-photo" type="file" accept="image/*" capture="environment" aria-label="Сфотографировать штрихкод"></span></div>
+        <div class="card list" id="o-sugg" hidden=""></div>
+        <div class="chead" id="o-head"><span>Товар</span><span>Кол-во</span><span>Цена</span><span></span></div>
+        <div class="card list" id="o-lines"></div>
+        <div class="total" id="o-total"></div>
+      </div>
+      <div id="opItemBox" style="display:flex;flex-direction:column;gap:12px">
+        <label>Товар<select id="o-item"></select></label>
+        <div class="grid2">
+          <label id="o-qty-l"><span id="o-qty-t">Количество, шт</span><input id="o-qty" type="number" min="0" step="1" inputmode="numeric" value="1"></label>
+          <label id="o-price-l">Цена за шт, сом<input id="o-price" type="number" min="0" step="1" inputmode="numeric"></label>
+        </div>
+      </div>
+      <div id="opMoneyBox" style="display:flex;flex-direction:column;gap:12px">
+        <label>Сумма, сом<input id="o-amount" type="number" min="0" step="1" inputmode="numeric"></label>
+      </div>
+      <label>Комментарий<input id="o-note" placeholder="необязательно"></label>
+      <div class="calc" id="opCalc"></div>
+      <div class="actions"><div><button type="button" class="btn ghost" data-close="">Отмена</button><button type="submit" class="btn" id="opSave">Провести</button></div></div>
+    </form>
+  </div>
+
+  <div class="sheet" id="priceSheet" hidden="">
+    <form class="panel" id="priceForm" autocomplete="off">
+      <h2 id="pr-title">Цена товара</h2>
+      <p class="hint" id="pr-info"></p>
+      <label>Цена продажи, сом<input id="pr-price" type="number" min="0" step="1" inputmode="numeric" required=""></label>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="pr-sell">Продать</button>
+        <div><button type="button" class="btn ghost" data-close="">Отмена</button><button type="submit" class="btn">Сохранить цену</button></div>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="vSheet" hidden="">
+    <form class="panel" id="vForm" autocomplete="off">
+      <h2>Витрина для клиентов</h2>
+      <p class="hint">Клиенты открывают эту же ссылку и видят только каталог: фото, названия, цены и наличие. Закупочные цены, продажи и журнал им не видны.</p>
+      <label>WhatsApp / телефон<input id="v-phone" inputmode="tel" placeholder="+996 555 123 456"></label>
+      <label>Адрес<input id="v-addr" placeholder="Например, ТЦ Дордой Плаза, 2 этаж"></label>
+      <label>Часы работы<input id="v-hours" placeholder="Например, 10:00–20:00 без выходных"></label>
+      <p class="hint" id="v-state"></p>
+      <div class="banner ok" style="flex-direction:column;align-items:stretch">
+        <span><b>Сайт для GitHub.</b> Скачайте файл index.html с вашими товарами и фото и загрузите его в репозиторий на GitHub. Там его сможет открыть любой человек без входа. После изменений цен скачайте файл заново и замените старый.</span>
+        <button type="button" class="btn" id="v-download">Скачать сайт для GitHub</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="v-preview">Посмотреть как клиент</button>
+        <div><button type="button" class="btn ghost" data-close="">Закрыть</button><button type="submit" class="btn" id="v-publish">Сохранить и обновить витрину</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+</template>
+<div id="app"></div>
+<script type="application/json" id="catalog">{"updated":1797353319763,"shop":{"phone":"","address":"","hours":""},"items":[{"id":"imwakfwjot08o","name":"Xiaomi 67w","sec":"acc","cat":"Зарядники","price":1600,"photo":null,"inStock":true},{"id":"pos-00002","name":"Джойстик реплика(ps4)","sec":"ps","cat":"Геймпады","price":1450,"photo":null,"inStock":true},{"id":"pos-00005","name":"Джойстик реплика (ps3)","sec":"ps","cat":"Геймпады","price":700,"photo":null,"inStock":true},{"id":"pos-00006","name":"Джойстик реплика (ps5)","sec":"ps","cat":"Геймпады","price":3000,"photo":null,"inStock":true},{"id":"pos-00007","name":"HDMI 4K","sec":"acc","cat":"Разное","price":290,"photo":null,"inStock":false},{"id":"pos-00008","name":"Type c to Type c","sec":"acc","cat":"Разное","price":350,"photo":null,"inStock":false},{"id":"pos-00009","name":"Док станция для джойстиков ps4","sec":"ps","cat":"Геймпады","price":900,"photo":null,"inStock":true},{"id":"pos-00010","name":"HDMI 1,5m","sec":"acc","cat":"Разное","price":150,"photo":null,"inStock":false},{"id":"pos-00011","name":"Коврик для мышки средний","sec":"acc","cat":"Мыши и клавиатуры","price":150,"photo":null,"inStock":false},{"id":"pos-00012","name":"HDTV to VGA Adapter","sec":"acc","cat":"Разное","price":500,"photo":null,"inStock":true},{"id":"pos-00013","name":"Sata to USB 3.0","sec":"acc","cat":"Кабели и переходники","price":400,"photo":null,"inStock":true},{"id":"pos-00014","name":"Type-C to HDTV","sec":"acc","cat":"Кабели и переходники","price":800,"photo":null,"inStock":true},{"id":"pos-00015","name":"DVI-D to VGA Adapter","sec":"acc","cat":"Разное","price":650,"photo":null,"inStock":true},{"id":"pos-00016","name":"Displayport Adapter","sec":"acc","cat":"Разное","price":500,"photo":null,"inStock":false},{"id":"pos-00017","name":"USB HUB","sec":"acc","cat":"Хабы и модемы","price":500,"photo":null,"inStock":true},{"id":"pos-00018","name":"Переходник для Hdd","sec":"acc","cat":"Кабели и переходники","price":650,"photo":null,"inStock":true},{"id":"pos-00019","name":"Gaming Mouse S630","sec":"acc","cat":"Мыши и клавиатуры","price":780,"photo":null,"inStock":true},{"id":"pos-00020","name":"TYPE-C to HDTV (модель M1)","sec":"acc","cat":"Кабели и переходники","price":1000,"photo":null,"inStock":true},{"id":"pos-00021","name":"USB-C хаб (8-в-1)","sec":"acc","cat":"Хабы и модемы","price":1200,"photo":null,"inStock":false},{"id":"pos-00022","name":"USB-C хаб (адаптер) 5-в-1","sec":"acc","cat":"Кабели и переходники","price":800,"photo":null,"inStock":true},{"id":"pos-00023","name":"Logitech G102","sec":"acc","cat":"Разное","price":1300,"photo":null,"inStock":true},{"id":"pos-00024","name":"Logitech M90","sec":"acc","cat":"Разное","price":700,"photo":null,"inStock":false},{"id":"pos-00025","name":"Сумка для ноутбука (13.3) Черный","sec":"acc","cat":"Разное","price":950,"photo":null,"inStock":true},{"id":"pos-00026","name":"Сумка для ноутбука (15.6)","sec":"acc","cat":"Разное","price":1000,"photo":null,"inStock":true},{"id":"pos-00027","name":"Сумка для ноутбука (14)","sec":"acc","cat":"Разное","price":800,"photo":null,"inStock":true},{"id":"pos-00028","name":"Клавиатура+Мышка KM101","sec":"acc","cat":"Мыши и клавиатуры","price":1400,"photo":null,"inStock":true},{"id":"pos-00029","name":"Беспроводная клавиатура TJ-808","sec":"acc","cat":"Кабели и переходники","price":1500,"photo":null,"inStock":true},{"id":"pos-00030","name":"Клавиатура Wiwu KB-01","sec":"acc","cat":"Мыши и клавиатуры","price":1350,"photo":null,"inStock":false},{"id":"pos-00031","name":"Игровая клавиатура K500","sec":"ps","cat":"Аксессуары PS","price":1500,"photo":null,"inStock":false},{"id":"pos-00032","name":"Клавиатура ЕК1","sec":"acc","cat":"Мыши и клавиатуры","price":1000,"photo":null,"inStock":false},{"id":"pos-00033","name":"Зарядка для ps3","sec":"ps","cat":"Диски PS3","price":80,"photo":null,"inStock":true},{"id":"pos-00034","name":"Мышка M119","sec":"acc","cat":"Мыши и клавиатуры","price":500,"photo":null,"inStock":true},{"id":"pos-00035","name":"PlayStation 4 slim-500гб не прошитый","sec":"ps","cat":"Консоли","price":18000,"photo":null,"inStock":false},{"id":"pos-00036","name":"PlayStation 4 slim-500гб прошитый","sec":"ps","cat":"Консоли","price":20000,"photo":null,"inStock":false},{"id":"pos-00039","name":"PS3 super slim 500гб","sec":"ps","cat":"Консоли","price":13000,"photo":null,"inStock":true},{"id":"pos-00041","name":"Джойстик ps5(Бу) оригинал","sec":"ps","cat":"Геймпады","price":4500,"photo":null,"inStock":true},{"id":"pos-00042","name":"Ps5 slim(бу)-без дисковода без джойстика","sec":"ps","cat":"Геймпады","price":42000,"photo":null,"inStock":true},{"id":"pos-00043","name":"bluetooth модем","sec":"acc","cat":"Хабы и модемы","price":250,"photo":null,"inStock":true},{"id":"pos-00044","name":"USB Флешка-4 гб","sec":"acc","cat":"Флешки и память","price":500,"photo":null,"inStock":true},{"id":"pos-00046","name":"FIFA 23","sec":"ps","cat":"Диски","price":1400,"photo":null,"inStock":true},{"id":"pos-00047","name":"Final Fantasy XV-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":false},{"id":"pos-00048","name":"Metro Redux-Диск","sec":"ps","cat":"Диски","price":1400,"photo":null,"inStock":true},{"id":"pos-00049","name":"Far cry 6-Диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":true},{"id":"pos-00050","name":"Resident evil 4-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":false},{"id":"pos-00051","name":"Gran Turismo sport-Диск","sec":"ps","cat":"Диски","price":1300,"photo":null,"inStock":true},{"id":"pos-00052","name":"Spider man-Диск","sec":"ps","cat":"Диски","price":1550,"photo":null,"inStock":false},{"id":"pos-00053","name":"God of War-Диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":false},{"id":"pos-00054","name":"One Piece-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":false},{"id":"pos-00055","name":"Fc25-Диск","sec":"ps","cat":"Диски","price":2000,"photo":null,"inStock":true},{"id":"pos-00056","name":"Gran Turismo 7-Диск","sec":"ps","cat":"Диски","price":2000,"photo":null,"inStock":false},{"id":"pos-00057","name":"Outriders-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":false},{"id":"pos-00058","name":"Crash Team Racing","sec":"ps","cat":"Диски","price":1200,"photo":null,"inStock":true},{"id":"pos-00059","name":"Pes17-Диск","sec":"ps","cat":"Диски","price":800,"photo":null,"inStock":true},{"id":"pos-00060","name":"FIFA20-Диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":true},{"id":"pos-00061","name":"Steep-Диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":true},{"id":"pos-00062","name":"Dirt 5-Диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":true},{"id":"pos-00063","name":"Fifa18-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":false},{"id":"pos-00064","name":"Fifa19-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00065","name":"Marvel Avengers-Диск","sec":"ps","cat":"Диски","price":900,"photo":null,"inStock":true},{"id":"pos-00066","name":"Uncharted 4-Диск","sec":"ps","cat":"Диски","price":900,"photo":null,"inStock":false},{"id":"pos-00067","name":"Rocket League","sec":"ps","cat":"Диски","price":500,"photo":null,"inStock":false},{"id":"pos-00068","name":"Tom Clancy’s","sec":"ps","cat":"Диски","price":1200,"photo":null,"inStock":true},{"id":"pos-00069","name":"Lego Marvel","sec":"ps","cat":"Диски","price":800,"photo":null,"inStock":true},{"id":"pos-00070","name":"Callisto Protocol-Диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":true},{"id":"pos-00071","name":"Tom Clancy’s Division","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00072","name":"NBA2K20-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00073","name":"Horizon Zero Dawn-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00074","name":"Injustice 2-Диск","sec":"ps","cat":"Диски","price":1400,"photo":null,"inStock":true},{"id":"pos-00075","name":"The Evil Within-Диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":true},{"id":"pos-00076","name":"Ufc 2-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00077","name":"Little big Planet 3-Диск","sec":"ps","cat":"Диски","price":1300,"photo":null,"inStock":true},{"id":"pos-00078","name":"Spider-Man 2-Диск","sec":"ps","cat":"Диски","price":2700,"photo":null,"inStock":false},{"id":"pos-00079","name":"Fifa22-Диск","sec":"ps","cat":"Диски","price":1100,"photo":null,"inStock":true},{"id":"pos-00080","name":"Call of Duty Modern Warfare 3-Диск","sec":"ps","cat":"Диски","price":2000,"photo":null,"inStock":false},{"id":"pos-00081","name":"Гольф 2K23","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":true},{"id":"pos-00082","name":"Undisputed-Диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":true},{"id":"pos-00083","name":"UFC 5-Диск","sec":"ps","cat":"Диски","price":2600,"photo":null,"inStock":false},{"id":"pos-00084","name":"MAFIA The Old Contry","sec":"ps","cat":"Диски","price":3000,"photo":null,"inStock":false},{"id":"pos-00085","name":"Uncharted Legacy Collection","sec":"ps","cat":"Диски","price":2300,"photo":null,"inStock":true},{"id":"pos-00086","name":"Ghost of Tsushima Directors Cut-Диск","sec":"ps","cat":"Диски","price":2100,"photo":null,"inStock":true},{"id":"pos-00087","name":"God of War Ragnarok-Диск","sec":"ps","cat":"Диски","price":2200,"photo":null,"inStock":true},{"id":"pos-00088","name":"Ufc 3-Диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":false},{"id":"pos-00089","name":"PES15-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00090","name":"Street Fighter-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00091","name":"Monster Hunter World","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00092","name":"Saga Mega Drive-Диск","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00093","name":"GTA 5-Диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":false},{"id":"pos-00094","name":"WWE 2K19","sec":"ps","cat":"Диски","price":700,"photo":null,"inStock":true},{"id":"pos-00095","name":"Mortal Combat 11-Диск","sec":"ps","cat":"Диски","price":1400,"photo":null,"inStock":false},{"id":"pos-00096","name":"Джойстик ps4(оригинальный)","sec":"ps","cat":"Геймпады","price":2450,"photo":null,"inStock":false},{"id":"pos-00119","name":"Destiny-Диск","sec":"ps","cat":"Диски","price":1800,"photo":null,"inStock":false},{"id":"pos-00121","name":"Fc24-Диск","sec":"ps","cat":"Диски","price":1800,"photo":null,"inStock":true},{"id":"pos-00122","name":"Mk11 ultimate-Диск","sec":"ps","cat":"Диски","price":1800,"photo":null,"inStock":false},{"id":"pos-00123","name":"METOO","sec":"acc","cat":"Разное","price":800,"photo":null,"inStock":false},{"id":"pos-00124","name":"W113","sec":"acc","cat":"Разное","price":800,"photo":null,"inStock":false},{"id":"pos-00125","name":"FIFA 21","sec":"ps","cat":"Диски","price":1100,"photo":null,"inStock":true},{"id":"pos-00126","name":"Wukong диск","sec":"ps","cat":"Диски","price":3200,"photo":null,"inStock":false},{"id":"pos-00127","name":"Spider man Miles Morales диск","sec":"ps","cat":"Диски","price":800,"photo":null,"inStock":false},{"id":"pos-00128","name":"Lego world диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":false},{"id":"pos-00129","name":"The last of us part2 диск","sec":"ps","cat":"Диски","price":2200,"photo":null,"inStock":false},{"id":"pos-00130","name":"Atomic heart диск","sec":"ps","cat":"Диски","price":2000,"photo":null,"inStock":false},{"id":"pos-00131","name":"Battlefield 4 диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":false},{"id":"pos-00132","name":"Battlefield v диск","sec":"ps","cat":"Диски","price":1500,"photo":null,"inStock":false},{"id":"pos-00133","name":"Stalker2 диск","sec":"ps","cat":"Диски","price":3000,"photo":null,"inStock":false},{"id":"pos-00134","name":"Tekken7 диск","sec":"ps","cat":"Диски","price":2500,"photo":null,"inStock":false},{"id":"pos-00135","name":"It takes two диск","sec":"ps","cat":"Диски","price":1900,"photo":null,"inStock":false},{"id":"pos-00136","name":"2К24 диск","sec":"ps","cat":"Диски","price":1000,"photo":null,"inStock":false},{"id":"pos-00137","name":"Прошить ps4","sec":"ps","cat":"Услуги","price":1000,"photo":null,"inStock":false},{"id":"pos-00138","name":"Скачать игры на ps4","sec":"ps","cat":"Подписки и цифровые","price":250,"photo":null,"inStock":false},{"id":"pos-00139","name":"Прошить ps3","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00140","name":"Скачать игры на ps3","sec":"ps","cat":"Подписки и цифровые","price":100,"photo":null,"inStock":true},{"id":"pos-00141","name":"FIFA15 ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00142","name":"Pes2016 ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00143","name":"BRINK ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00144","name":"GTA V ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00145","name":"Skyrim ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00146","name":"Lost planet ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00147","name":"Army of two ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00148","name":"Red Faction ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00149","name":"Smack down vs raw ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00150","name":"Fifa 12 ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00151","name":"Blur ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00152","name":"Quantum of solace ps3 диск","sec":"ps","cat":"Диски PS3","price":500,"photo":null,"inStock":false},{"id":"pos-00153","name":"Call of duty black ops 2 ps3 диск","sec":"ps","cat":"Диски PS2","price":500,"photo":null,"inStock":false},{"id":"pos-00154","name":"Клавиатура T17","sec":"acc","cat":"Мыши и клавиатуры","price":2000,"photo":null,"inStock":false},{"id":"pos-00155","name":"Клавиатура JF007","sec":"acc","cat":"Мыши и клавиатуры","price":1700,"photo":null,"inStock":false},{"id":"pos-00156","name":"Клавиатура T80","sec":"acc","cat":"Мыши и клавиатуры","price":2200,"photo":null,"inStock":false},{"id":"pos-00157","name":"Зарядка для ps4","sec":"ps","cat":"Диски PS4","price":200,"photo":null,"inStock":false},{"id":"pos-00161","name":"USB3.1 -C","sec":"acc","cat":"Кабели и переходники","price":500,"photo":null,"inStock":false},{"id":"pos-00164","name":"UFC4 ps4 диск","sec":"ps","cat":"Диски PS4","price":1800,"photo":null,"inStock":false},{"id":"pos-00165","name":"Type c to type c","sec":"acc","cat":"Разное","price":250,"photo":null,"inStock":true},{"id":"pos-00166","name":"PS5 pro с дисководом","sec":"ps","cat":"Консоли","price":75500,"photo":null,"inStock":false},{"id":"pos-00168","name":"PS4 slim не прошитый 500гб","sec":"ps","cat":"Консоли","price":14000,"photo":null,"inStock":false},{"id":"pos-00175","name":"Чистка ps4","sec":"ps","cat":"Диски PS4","price":1500,"photo":null,"inStock":false},{"id":"pos-00176","name":"Чистка ps5","sec":"ps","cat":"Диски PS5","price":5000,"photo":null,"inStock":false},{"id":"pos-00178","name":"Цифровая версия Mortal Combat 11 Ultimate","sec":"ps","cat":"Подписки и цифровые","price":1500,"photo":null,"inStock":false},{"id":"pos-00185","name":"Mk 11 ultimate ps4 Диск","sec":"ps","cat":"Диски PS4","price":1800,"photo":null,"inStock":false},{"id":"pos-00186","name":"Death stranding диск","sec":"ps","cat":"Диски","price":900,"photo":null,"inStock":false},{"id":"pos-00187","name":"Ea play подписка","sec":"ps","cat":"Подписки и цифровые","price":3500,"photo":null,"inStock":false},{"id":"pos-00188","name":"Коврик для мышки размер большой","sec":"acc","cat":"Мыши и клавиатуры","price":350,"photo":null,"inStock":false},{"id":"pos-00189","name":"MkXL ps4 диск","sec":"ps","cat":"Диски PS4","price":1000,"photo":null,"inStock":false},{"id":"pos-00190","name":"PS5 slim дисководом новый","sec":"ps","cat":"Консоли","price":64000,"photo":null,"inStock":true},{"id":"pos-00192","name":"Ps4 slim прошитый 500гб","sec":"ps","cat":"Консоли","price":25000,"photo":null,"inStock":false},{"id":"pos-00198","name":"AirPods I12 TWS","sec":"acc","cat":"Наушники","price":1500,"photo":null,"inStock":false},{"id":"pos-00199","name":"AirPods 2 Lux Белый А2","sec":"acc","cat":"Наушники","price":1200,"photo":null,"inStock":false},{"id":"pos-00201","name":"AirPods 4 Lux Белый А7","sec":"acc","cat":"Наушники","price":1200,"photo":null,"inStock":false},{"id":"pos-00202","name":"AirPods PRO Lux Белый А3","sec":"acc","cat":"Наушники","price":1200,"photo":null,"inStock":false},{"id":"pos-00203","name":"AirPods PRO2 Lux Type-C","sec":"acc","cat":"Наушники","price":1200,"photo":null,"inStock":false},{"id":"pos-00207","name":"ВТ УШИ AirMax Prem","sec":"acc","cat":"Наушники","price":2800,"photo":null,"inStock":false},{"id":"pos-00213","name":"ВТ УШИ Marshal MAJOR910","sec":"acc","cat":"Наушники","price":2200,"photo":null,"inStock":true},{"id":"pos-00214","name":"ВТ УШИ Marshal MAJOR913","sec":"acc","cat":"Наушники","price":2000,"photo":null,"inStock":true},{"id":"pos-00215","name":"ВТ УШИ Marshal MAJOR937","sec":"acc","cat":"Наушники","price":2000,"photo":null,"inStock":true},{"id":"pos-00222","name":"P. Bank A5 MI3 Ultra MI 37W 10000mAh PB1022ZM","sec":"acc","cat":"Повербанки","price":2500,"photo":null,"inStock":false},{"id":"pos-00223","name":"P. Bank M13 MI 50W 20000mAh PB200SZM","sec":"acc","cat":"Повербанки","price":3000,"photo":null,"inStock":true},{"id":"pos-00224","name":"P.Bank TE-MP01 PD20W QC3.O 30000mAh TECHLUM","sec":"acc","cat":"Повербанки","price":4500,"photo":null,"inStock":true},{"id":"pos-00226","name":"P.Bank TE-MP17 PD2OW QC3.O 30000mAh LED TECHLUM","sec":"acc","cat":"Повербанки","price":4200,"photo":null,"inStock":true},{"id":"pos-00227","name":"P .Bank TE-MP20 PD20W QC3.0 10000mAh LED TECHLUM","sec":"acc","cat":"Зарядки","price":2500,"photo":null,"inStock":true},{"id":"pos-00228","name":"P.Bank TE-MP22 PD20W QC3.0 10000mAh TECHLUM","sec":"acc","cat":"Повербанки","price":2500,"photo":null,"inStock":false},{"id":"pos-00229","name":"P. Bank TH-MP75A PD22.5WQC3.O 20000mAh","sec":"acc","cat":"Повербанки","price":2900,"photo":null,"inStock":true},{"id":"pos-00230","name":"P.Bank X6 MI 37W 10000mA","sec":"acc","cat":"Повербанки","price":3000,"photo":null,"inStock":false},{"id":"pos-00233","name":"Sing-E ZQS P17","sec":"acc","cat":"Колонки","price":3500,"photo":null,"inStock":false},{"id":"pos-00236","name":"Sing-E ZQS8177W","sec":"acc","cat":"Зарядки","price":3600,"photo":null,"inStock":true},{"id":"pos-00239","name":"Sing-E ZQS-L21","sec":"acc","cat":"Колонки","price":2200,"photo":null,"inStock":true},{"id":"pos-00242","name":"Авто Головка GM AZG-301","sec":"acc","cat":"Зарядки","price":1000,"photo":null,"inStock":true},{"id":"pos-00244","name":"Авто Головка JH027","sec":"acc","cat":"Зарядки","price":800,"photo":null,"inStock":true},{"id":"pos-00245","name":"Авто Головка STS-77 QC3.","sec":"acc","cat":"Зарядки","price":250,"photo":null,"inStock":true},{"id":"pos-00267","name":"Головка Apple PD12W LUXУпаковка","sec":"acc","cat":"Зарядки","price":1200,"photo":null,"inStock":true},{"id":"pos-00272","name":"Головка JB043 PD20W","sec":"acc","cat":"Зарядки","price":280,"photo":null,"inStock":true},{"id":"pos-00274","name":"Лампа MJ45 LJJ-45 RGB","sec":"acc","cat":"Селфи и лампы","price":3500,"photo":null,"inStock":true},{"id":"pos-00277","name":"Лампа РУР-К103","sec":"acc","cat":"Селфи и лампы","price":1100,"photo":null,"inStock":true},{"id":"pos-00302","name":"Селфи Q565 С Индикатором","sec":"acc","cat":"Селфи и лампы","price":5000,"photo":null,"inStock":true},{"id":"pos-00310","name":"СЗУ IP14PRO MAX 5A 20W org","sec":"acc","cat":"Зарядки","price":1200,"photo":null,"inStock":false},{"id":"pos-00315","name":"C3Y MI 45W SUPER FAST","sec":"acc","cat":"Зарядки","price":1000,"photo":null,"inStock":true},{"id":"pos-00316","name":"СЗУ MI 67W SUPER FAST","sec":"acc","cat":"Зарядки","price":1500,"photo":null,"inStock":true},{"id":"pos-00326","name":"Уши SE383 BYZ","sec":"acc","cat":"Наушники","price":500,"photo":null,"inStock":true},{"id":"pos-00332","name":"Шнур BX18 Ip 2M","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":true},{"id":"pos-00333","name":"Шнур ВХ33 V8","sec":"acc","cat":"Кабели и переходники","price":100,"photo":null,"inStock":true},{"id":"pos-00339","name":"Шнур IP14/15PRO PD-Tc+Ip21l60W","sec":"acc","cat":"Зарядки","price":900,"photo":null,"inStock":true},{"id":"pos-00341","name":"Шнур IP14PRO MAX Org KOREA","sec":"acc","cat":"Кабели и переходники","price":1500,"photo":null,"inStock":true},{"id":"pos-00343","name":"Шнур IP17PRO MAX 60W ЗА ORANGE","sec":"acc","cat":"Зарядки","price":800,"photo":null,"inStock":true},{"id":"pos-00345","name":"ШнУр JA014 Ip","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":true},{"id":"pos-00346","name":"Шнур JA023 IP","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":true},{"id":"pos-00350","name":"Шнур SAMSUNG S22 1m TC-TC NB-0009","sec":"acc","cat":"Кабели и переходники","price":1000,"photo":null,"inStock":true},{"id":"pos-00351","name":"Шнур X122 Туре-С","sec":"acc","cat":"Кабели и переходники","price":300,"photo":null,"inStock":true},{"id":"pos-00354","name":"Шнур Х90 Туре-С","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":true},{"id":"pos-00375","name":"Стекло IP XR/11","sec":"acc","cat":"Стёкла","price":300,"photo":null,"inStock":true},{"id":"pos-00390","name":"Стекло 14 PRO","sec":"acc","cat":"Стёкла","price":300,"photo":null,"inStock":true},{"id":"pos-00438","name":"Чехол прозрачный 16PRO MAX Magnetic","sec":"acc","cat":"Чехлы","price":550,"photo":null,"inStock":false},{"id":"pos-00488","name":"Чехол силикон CASE IP12 PRO MAX","sec":"acc","cat":"Чехлы","price":500,"photo":null,"inStock":true},{"id":"pos-00499","name":"Чехол силикон CASE 17 PRO MAX","sec":"acc","cat":"Чехлы","price":500,"photo":null,"inStock":true},{"id":"pos-00531","name":"Чехол прозрачный REDMI NOTE 13 PRO 4G","sec":"acc","cat":"Чехлы","price":350,"photo":null,"inStock":false},{"id":"pos-00574","name":"Линза IP17PRO/PRO MAX","sec":"acc","cat":"Линзы","price":400,"photo":null,"inStock":false},{"id":"pos-00575","name":"Шнур SAMSUNG S23 1.8m","sec":"acc","cat":"Кабели и переходники","price":1500,"photo":null,"inStock":true},{"id":"pos-00576","name":"AirPods 3 LUX","sec":"acc","cat":"Наушники","price":1200,"photo":null,"inStock":false},{"id":"pos-00590","name":"P. Bank U1200","sec":"acc","cat":"Повербанки","price":2500,"photo":null,"inStock":true},{"id":"pos-00602","name":"Мышка Q57","sec":"acc","cat":"Мыши и клавиатуры","price":600,"photo":null,"inStock":true},{"id":"pos-00606","name":"Уши KAKUSIGA KSC-1316","sec":"acc","cat":"Наушники","price":300,"photo":null,"inStock":true},{"id":"pos-00631","name":"Стекло Borderless 13/13про","sec":"acc","cat":"Стёкла","price":300,"photo":null,"inStock":true},{"id":"pos-00646","name":"СТЕКЛО ПРИВАТ ХОРОШИЙ IP16 PRO MAX","sec":"acc","cat":"Стёкла","price":500,"photo":null,"inStock":true},{"id":"pos-00649","name":"шнур ja014","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":false},{"id":"pos-00650","name":"mobile phone bracket","sec":"acc","cat":"Держатели","price":550,"photo":null,"inStock":false},{"id":"pos-00651","name":"super Charge data Cable USB to micro usb","sec":"acc","cat":"Кабели и переходники","price":250,"photo":null,"inStock":false},{"id":"pos-00652","name":"Мышка","sec":"acc","cat":"Мыши и клавиатуры","price":400,"photo":null,"inStock":false},{"id":"pos-00653","name":"call of duty","sec":"ps","cat":"Диски","price":1800,"photo":null,"inStock":false}]}</script>
+<script id="src">
+(function(){
+const HEAD = '<title>Joystick.kg</title>\n<meta name="claude:search" content="Касса и склад магазина аксессуаров и PlayStation: продажи, возвраты, закупки, остатки, цены и журнал операций, сканер штрихкодов. Оранжевое мобильное приложение-касса с витриной для клиентов.">\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">\n';
+const RESET_FALLBACK = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+let CATALOG = {updated:0, shop:{}, items:[]};
+try{ CATALOG = Object.assign(CATALOG, JSON.parse(document.getElementById("catalog").textContent||"{}")); }catch(e){}
+
+const app = document.getElementById("app");
+app.append(document.getElementById("t-shop").content.cloneNode(true));
+app.append(document.getElementById("t-admin").content.cloneNode(true));
+
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(Number(n)||0).toLocaleString("ru-RU");
+const som = n => fmt(n)+" с";
+let stockMap=new Map();
+const qn = i => i ? (stockMap.has(i.id)?stockMap.get(i.id):(Number(i.qty)||0)) : 0;
+const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const CAM = I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
+const PAD = I('<path d="M6 9h12a4 4 0 0 1 3.9 4.8l-.8 3.6A2.5 2.5 0 0 1 16.8 19l-2.3-3h-5l-2.3 3a2.5 2.5 0 0 1-4.3-1.6l-.8-3.6A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><circle cx="16" cy="12.5" r=".6"/><circle cx="17.5" cy="14.5" r=".6"/>');
+const BARS = I('<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>');
+const CATS = { acc:["Часы","Наушники","Зарядки","Кабели","Чехлы","Колонки","Повербанки"], ps:["Диски PS5","Диски PS4","Геймпады","Консоли","Подписки","Аксессуары PS"] };
+const SEC_NAME = {acc:"Аксессуары", ps:"PlayStation"};
+function sortItems(a,b){ return (a.cat||"").localeCompare(b.cat||"","ru")||(a.name||"").localeCompare(b.name||"","ru"); }
+function picture(src, cls, fallback){
+  if(src){ const im=document.createElement("img"); im.src=src; im.alt=""; im.loading="lazy"; im.className=cls||""; im.onerror=()=>{ const d=document.createElement("div"); d.className=cls||""; d.innerHTML=fallback; im.replaceWith(d); }; return im; }
+  const d=document.createElement("div"); d.className=cls||""; d.innerHTML=fallback; return d;
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+let mode="shop", isAdmin=false;
+function setMode(m){
+  mode=m;
+  $("#shop").hidden = m!=="shop";
+  $("#admin").hidden = m!=="admin";
+  $("#toAdmin").hidden = !isAdmin;
+  if(isAdmin) lsSet("jk-mode", m);
+  window.scrollTo(0,0);
+  if(m==="shop") renderShop(); else renderAll();
+}
+
+/* =================== STOREFRONT =================== */
+let shSec="acc", shCat="Все";
+const waDigits = p => (p||"").replace(/\D/g,"");
+function renderContacts(){
+  const s=CATALOG.shop||{}, box=$("#sh-contacts"); box.innerHTML="";
+  const ig=document.createElement("a"); ig.className="btn"; ig.href="https://ig.me/m/joystick.kg"; ig.target="_blank"; ig.rel="noopener"; ig.textContent="Написать в Instagram"; box.append(ig);
+  if(waDigits(s.phone).length>=9){ const wa=document.createElement("a"); wa.className="btn"; wa.href="https://wa.me/"+waDigits(s.phone); wa.target="_blank"; wa.rel="noopener"; wa.textContent="WhatsApp"; box.append(wa); }
+  const bits=[s.phone, s.address, s.hours].filter(Boolean);
+  if(bits.length){ const a=document.createElement("span"); a.className="addr"; a.textContent=bits.join(" · "); box.append(a); }
+}
+function renderShop(){
+  renderContacts();
+  const all=(CATALOG.items||[]);
+  $("#sh-cnt-acc").textContent=all.filter(i=>i.sec==="acc").length+" тов.";
+  $("#sh-cnt-ps").textContent=all.filter(i=>i.sec==="ps").length+" тов.";
+  document.querySelectorAll("#shop .tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.sec===shSec)));
+  const inSec=all.filter(i=>i.sec===shSec);
+  const cats=[...new Set(inSec.map(i=>i.cat).filter(Boolean))];
+  const chips=$("#sh-chips"); chips.innerHTML="";
+  if(cats.length>1) ["Все",...cats].forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(c===shCat)); b.textContent=c; b.onclick=()=>{shCat=c;renderShop();}; chips.append(b); });
+  const q=$("#sh-q").value.trim().toLowerCase();
+  const rows=inSec.filter(i=>(shCat==="Все"||i.cat===shCat)&&(!q||(i.name||"").toLowerCase().includes(q))).sort((a,b)=>(b.inStock-a.inStock)||sortItems(a,b));
+  const grid=$("#sh-grid"); grid.innerHTML="";
+  if(!rows.length){
+    const e=document.createElement("div"); e.className="empty card"; e.style.gridColumn="1/-1";
+    e.textContent = all.length ? (inSec.length?"Ничего не найдено.":"В этом разделе пока пусто. Напишите нам, привезём под заказ.") : "Каталог скоро появится. А пока пишите нам в Instagram @joystick.kg.";
+    grid.append(e);
+  }
+  rows.forEach(i=>{
+    const c=document.createElement("button"); c.type="button"; c.className="pcard";
+    const pi=document.createElement("div"); pi.className="pimg"; pi.append(picture(i.photo,"",PAD));
+    const b=document.createElement("div"); b.className="pbody";
+    const n=document.createElement("div"); n.className="pname"; n.textContent=i.name;
+    const p=document.createElement("div"); p.className="pprice"; p.textContent=som(i.price);
+    const a=document.createElement("div"); a.className="avail "+(i.inStock?"yes":"no"); a.textContent=i.inStock?"В наличии":"Под заказ";
+    b.append(n,p,a); c.append(pi,b); c.onclick=()=>openProduct(i); grid.append(c);
+  });
+  $("#sh-foot").textContent = CATALOG.updated ? "Цены обновлены "+new Date(CATALOG.updated).toLocaleDateString("ru-RU") : "";
+}
+function openProduct(i){
+  const s=CATALOG.shop||{}, p=$("#sh-panel"); p.innerHTML="";
+  const big=document.createElement("div"); big.className="big"; big.append(picture(i.photo,"",PAD));
+  const h=document.createElement("h2"); h.textContent=i.name;
+  const meta=document.createElement("div"); meta.className="meta"; const t=document.createElement("span"); t.className="tag"+(i.sec==="ps"?" ps":""); t.textContent=i.cat||SEC_NAME[i.sec]; meta.append(t);
+  const av=document.createElement("span"); av.className="avail "+(i.inStock?"yes":"no"); av.textContent=i.inStock?"В наличии":"Под заказ"; meta.append(av);
+  const pr=document.createElement("div"); pr.className="pprice"; pr.style.fontSize="22px"; pr.textContent=som(i.price);
+  const acts=document.createElement("div"); acts.className="actions";
+  const ig=document.createElement("a"); ig.className="btn"; ig.href="https://ig.me/m/joystick.kg"; ig.target="_blank"; ig.rel="noopener"; ig.textContent="Заказать в Instagram"; acts.append(ig);
+  if(waDigits(s.phone).length>=9){ const wa=document.createElement("a"); wa.className="btn"; wa.target="_blank"; wa.rel="noopener"; wa.href="https://wa.me/"+waDigits(s.phone)+"?text="+encodeURIComponent(`Здравствуйте! Интересует: ${i.name} за ${som(i.price)}`); wa.textContent="Заказать в WhatsApp"; acts.append(wa); }
+  const close=document.createElement("button"); close.type="button"; close.className="btn ghost"; close.textContent="Закрыть"; close.onclick=()=>$("#sh-sheet").hidden=true; acts.append(close);
+  p.append(big,h,meta,pr,acts);
+  $("#sh-sheet").hidden=false;
+}
+document.querySelectorAll("#shop .tab").forEach(t=>t.onclick=()=>{ shSec=t.dataset.sec; shCat="Все"; renderShop(); });
+$("#sh-q").oninput=renderShop;
+$("#sh-sheet").addEventListener("click",e=>{ if(e.target.id==="sh-sheet") $("#sh-sheet").hidden=true; });
+$("#toAdmin").onclick=()=>setMode("admin");
+
+/* =================== ADMIN =================== */
+const OPS = {
+  item:{t:"Новый товар", ic:I('<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')},
+  bc:  {t:"Товар по штрихкоду", ic:BARS},
+  sale:{t:"Продажа", ic:I('<path d="M12 20V4M5 11l7-7 7 7"/>'), sign:-1, priceFrom:"price"},
+  buy: {t:"Закупка", ic:I('<path d="M12 4v16M5 13l7 7 7-7"/>'), sign:1, priceFrom:"cost"},
+  sret:{t:"Возврат продажи", ic:I('<path d="M9 20V9a4 4 0 0 1 8 0v3"/><path d="M5 16l4 4 4-4"/>'), sign:1, priceFrom:"price"},
+  bret:{t:"Возврат закупки", ic:I('<path d="M15 4v11a4 4 0 0 1-8 0v-3"/><path d="M19 8l-4-4-4 4"/>'), sign:-1, priceFrom:"cost"},
+  inv: {t:"Инвентаризация", ic:I('<path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>')},
+  cin: {t:"Приходный ордер", ic:I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M12 3v8M9 8l3 3 3-3"/>'), money:1},
+  cout:{t:"Расходный ордер", ic:I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M12 11V3M9 6l3-3 3 3"/>'), money:-1},
+  price:{t:"Изменение цены", noGrid:true, ic:""},
+  shop:{t:"Витрина для клиентов", ic:I('<path d="M4 10l1.5-5h13L20 10M4 10h16M4 10v10h16V10M9 20v-5h6v5"/>')},
+  backup:{t:"Резервная копия", ic:I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>')},
+};
+let role="owner", gotItems=false, gotOps=false, migrated=false;
+let rawItems=[], prices={};
+let items=[], ops=[], settings={}, view="home", period="day", sec="acc", cat="Все", editing=null, opType=null, photo=null;
+let db=null, local=false, assetsP=null, ghMode=false;
+{ const v=lsGet("jk-view"); if(["home","goods","log"].includes(v)) view=v; const s=lsGet("jk-sec"); if(s==="ps"||s==="acc") sec=s; }
+
+let toastT=0;
+function status(t){ $("#status").textContent=t||""; if(!t) return; let el=$("#toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.setAttribute("role","status"); document.body.append(el); } el.textContent=t; el.className=/Не удалось|Нет прав|Нет связи|недоступн|не распознан|Не найдено|нет\./.test(t)?"bad":""; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ el.hidden=true; },4500); }
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}),ms))]); }
+function applyPrices(){ items=rawItems.map(i=>{ const pr=prices[i.id]; return (pr&&(pr.ts||0)>(Number(i.priceTs)||0))?{...i,price:Number(pr.price)||0}:i; }); }
+function persistLocal(){ lsSet("jk-prices",JSON.stringify(prices)); lsSet("jk-items",JSON.stringify(rawItems)); lsSet("jk-ops",JSON.stringify(ops)); lsSet("jk-settings",JSON.stringify(settings)); }
+function newId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+async function putItem(it){ const {id,...data}=it; if(local){ const k=rawItems.findIndex(x=>x.id===id); if(k>=0) rawItems[k]=it; else rawItems.push(it); applyPrices(); persistLocal(); renderAll(); return; } await db.collection("items").doc(id).set(data); }
+async function delItem(id){ if(local){ rawItems=rawItems.filter(x=>x.id!==id); applyPrices(); persistLocal(); renderAll(); return; } await db.collection("items").doc(id).delete(); }
+async function putOp(op){ const {id,...data}=op; if(local){ ops.push(op); persistLocal(); renderAll(); return; } await db.collection("ops").doc(id).set(data); }
+async function delOp(id){ if(local){ ops=ops.filter(x=>x.id!==id); persistLocal(); renderAll(); return; } await db.collection("ops").doc(id).delete(); }
+async function putPrice(itemId,price,ts){ if(local){ prices[itemId]={price,ts}; applyPrices(); persistLocal(); renderAll(); return; } await db.collection("prices").doc(itemId).set({price,ts}); }
+async function setPrice(it,p){ const ts=Date.now(); await putPrice(it.id,p,ts); await putOp({id:newId("o"),type:"price",itemId:it.id,name:it.name,price:p,prev:Number(it.price)||0,ts}); }
+async function putSettings(s){ settings=s; if(local){ persistLocal(); renderAll(); return; } await db.doc("settings/shop").set(s); }
+function errMsg(e){ return e?.code==="invalid_argument" ? "Нет прав на изменение данных." : e?.code==="quota_exceeded" ? "База заполнена, удалите старые записи." : "Не удалось сохранить, попробуйте ещё раз."; }
+
+function setView(v){
+  view=v;
+  document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));
+  ["home","goods","log"].forEach(x=>$("#v-"+x).hidden = x!==v);
+  lsSet("jk-view",v); renderAll();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+function recalc(){
+  stockMap=new Map(); const byId=new Map(items.map(i=>[i.id,i]));
+  items.forEach(i=>stockMap.set(i.id,Number(i.qty)||0));
+  ops.forEach(o=>{ const it=byId.get(o.itemId), sg=OPS[o.type]?.sign; if(!it||!sg) return; if((o.ts||0)>(Number(it.qtyTs)||0)) stockMap.set(it.id,stockMap.get(it.id)+sg*(Number(o.qty)||0)); });
+}
+async function maybeMigrate(){
+  if(role!=="owner"||migrated||!gotItems||!gotOps) return; migrated=true;
+  for(const it of items){ if(it.qtyTs!=null) continue; const mx=Math.max(0,...ops.filter(o=>o.itemId===it.id).map(o=>o.ts||0)); try{ await putItem({...it,qtyTs:mx}); }catch(e){} }
+}
+/* ---- catalog for the storefront ---- */
+function buildCatalogItems(){
+  recalc();
+  return items.filter(i=>!i.example && i.name && Number(i.price)>0).map(i=>({id:i.id,name:i.name,sec:i.sec,cat:i.cat||"",price:Number(i.price)||0,photo:i.photo||null,inStock:qn(i)>0})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+}
+function buildShop(){ return {phone:settings.phone||"",address:settings.address||"",hours:settings.hours||""}; }
+function catalogStale(){ return JSON.stringify({s:buildShop(),i:buildCatalogItems()}) !== JSON.stringify({s:Object.assign({phone:"",address:"",hours:""},CATALOG.shop||{}),i:CATALOG.items||[]}); }
+function renderBanner(){
+  const b=$("#shopBanner"), stale=catalogStale(), n=buildCatalogItems().length;
+  b.hidden=false; b.classList.toggle("ok",!stale); $("#bannerPublish").hidden=!stale;
+  $("#shopBannerText").textContent = stale
+    ? (n ? `На витрине для клиентов старые данные. Нажмите, чтобы клиенты увидели новые цены и товары (${n}).` : "Добавьте свои товары, и их можно будет показать клиентам на витрине.")
+    : `Витрина актуальна${CATALOG.updated?": обновлена "+new Date(CATALOG.updated).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}.`;
+  if(stale && !n) $("#bannerPublish").hidden=true;
+  const vs=$("#v-state"); if(vs) vs.textContent = stale ? "Есть изменения, которых клиенты ещё не видят." : "Клиенты видят актуальный каталог.";
+}
+function pageSource(cat){
+  let reset=RESET_FALLBACK;
+  document.head.querySelectorAll("style").forEach(st=>{ if(/safe-area-inset/.test(st.textContent)&&reset===RESET_FALLBACK) reset=st.textContent; });
+  const css=document.getElementById("css").textContent;
+  const ts=document.getElementById("t-shop").innerHTML, ta=document.getElementById("t-admin").innerHTML;
+  const js=document.getElementById("src").textContent;
+  const json=JSON.stringify(cat).replace(/</g,"\\u003c");
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'
+    + HEAD + '<style id="css">'+css+'</style>\n'
+    + '<template id="t-shop">'+ts+'</template>\n<template id="t-admin">'+ta+'</template>\n'
+    + '<div id="app"></div>\n<script type="application/json" id="catalog">'+json+'<\/script>\n'
+    + '<script id="src">'+js+'<\/script></body></html>';
+}
+async function publishShop(btn){
+  if(ghMode) return ghPublishShop(btn);
+  const art = window.claude ? await window.claude.use("artifact") : null;
+  if(!art){ status("Обновить витрину можно только на опубликованной странице."); return; }
+  const cat={updated:Date.now(), shop:buildShop(), items:buildCatalogItems()};
+  if(btn){ btn.disabled=true; btn.textContent="Обновляю…"; }
+  status("Обновляю витрину, страница перезагрузится…");
+  try{ await art.publish(pageSource(cat)); }
+  catch(e){
+    if(e?.code==="conflict") return;
+    if(btn){ btn.disabled=false; btn.textContent="Обновить витрину"; }
+    status(e?.code==="too_large" ? "Слишком много тяжёлых фото. Уберите часть фото и попробуйте снова." : e?.code==="not_writer"||e?.code==="not_granted" ? "Обновлять витрину может только владелец." : "Не удалось обновить витрину, попробуйте ещё раз.");
+  }
+}
+$("#bannerPublish").onclick=e=>publishShop(e.currentTarget);
+
+/* ---- home ---- */
+function range(p){ const s=new Date(); s.setHours(0,0,0,0); if(p==="week") s.setDate(s.getDate()-6); if(p==="month") s.setDate(s.getDate()-29); if(p==="year") s.setMonth(s.getMonth()-11,1); return s.getTime(); }
+function buckets(p){
+  const out=[], now=new Date();
+  if(p==="day"){ for(let h=0;h<24;h++) out.push({label:h%6===0?String(h):"",key:h}); }
+  else if(p==="week"||p==="month"){ const n=p==="week"?7:30; for(let i=n-1;i>=0;i--){ const d=new Date(now); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); out.push({label:p==="week"?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][d.getDay()]:(d.getDate()%5===1?String(d.getDate()):""),key:d.toDateString()}); } }
+  else { const M=["Я","Ф","М","А","М","И","И","А","С","О","Н","Д"]; for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); out.push({label:M[d.getMonth()],key:d.getFullYear()+"-"+d.getMonth()}); } }
+  return out;
+}
+function bucketKey(p,ts){ const d=new Date(ts); if(p==="day") return d.getHours(); if(p==="year") return d.getFullYear()+"-"+d.getMonth(); d.setHours(0,0,0,0); return d.toDateString(); }
+function renderHome(){
+  const from=range(period), inP=ops.filter(o=>o.ts>=from);
+  let sales=0,rets=0,sum=0,retsum=0,profit=0,cin=0,cout=0;
+  const bs=buckets(period), vals=new Map(bs.map(b=>[b.key,0]));
+  inP.forEach(o=>{
+    const amt=(o.qty||0)*(o.price||0);
+    if(o.type==="sale"){ sales++; sum+=amt; profit+=(o.qty||0)*((o.price||0)-(o.cost||0)); const k=bucketKey(period,o.ts); if(vals.has(k)) vals.set(k,vals.get(k)+amt); }
+    if(o.type==="sret"){ rets++; retsum+=amt; profit-=(o.qty||0)*((o.price||0)-(o.cost||0)); const k=bucketKey(period,o.ts); if(vals.has(k)) vals.set(k,vals.get(k)-amt); }
+    if(o.type==="cin") cin+=o.amount||0;
+    if(o.type==="cout") cout+=o.amount||0;
+  });
+  $("#m-sales").textContent=sales; $("#m-rets").textContent=rets;
+  $("#m-sum").textContent=som(sum); $("#m-retsum").textContent=som(retsum);
+  const pe=$("#m-profit"); pe.textContent=som(profit); pe.className=profit>0?"pos":profit<0?"neg":"";
+  $("#m-in").textContent=som(cin); $("#m-out").textContent=som(cout);
+  let q=0,c=0,r=0; items.forEach(i=>{ const n=Math.max(0,qn(i)); q+=n; c+=n*(i.cost||0); r+=n*(i.price||0); });
+  $("#s-qty").textContent=fmt(q)+" шт"; $("#s-cost").textContent=som(c); $("#s-retail").textContent=som(r);
+  const W=Math.max(280,Math.round($("#chart").clientWidth-24)||600),H=150,padB=20,top=14,n=bs.length,max=Math.max(1,...vals.values()),bw=W/n;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Выручка за период"><line x1="0" y1="${H-padB}" x2="${W}" y2="${H-padB}" stroke="var(--line)" stroke-width="1"/>`;
+  bs.forEach((b,i)=>{ const v=Math.max(0,vals.get(b.key)),h=(H-padB-top)*v/max,x=i*bw+bw*.18;
+    if(v>0) svg+=`<rect x="${x}" y="${H-padB-h}" width="${bw*.64}" height="${h}" rx="2" fill="var(--tint)"><title>${som(v)}</title></rect>`;
+    if(b.label) svg+=`<text x="${x+bw*.32}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Manrope,system-ui">${b.label}</text>`; });
+  if(!inP.some(o=>o.type==="sale")) svg+=`<text x="${W/2}" y="${(H-padB)/2+4}" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="Manrope,system-ui">Продаж за этот период пока нет</text>`;
+  $("#chart").innerHTML=svg+"</svg>";
+}
+document.querySelectorAll("#periods button").forEach(b=>b.onclick=()=>{ period=b.dataset.p; document.querySelectorAll("#periods button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); renderHome(); });
+
+/* ---- goods ---- */
+function catsFor(s){ const set=new Set(CATS[s]); items.filter(i=>i.sec===s).forEach(i=>i.cat&&set.add(i.cat)); return [...set]; }
+function setSec(s){ sec=s; cat="Все"; lsSet("jk-sec",s); renderGoods(); }
+document.querySelectorAll("#admin .tab").forEach(t=>t.onclick=()=>setSec(t.dataset.sec));
+function itemRow(i){
+  const r=document.createElement("div"); r.className="row g"; r.tabIndex=0; r.setAttribute("role","button");
+  const th=picture(i.photo,"thumb",CAM);
+  const n=document.createElement("div"); n.className="name"; n.textContent=i.name;
+  const m=document.createElement("div"); m.className="meta";
+  const t=document.createElement("span"); t.className="tag"+(i.sec==="ps"?" ps":""); t.textContent=i.cat; m.append(t);
+  const st=document.createElement("span"); st.className="stock"+(qn(i)<=0?" low":""); st.textContent=qn(i)+" шт"; m.append(st);
+  if(i.cost&&role==="owner"){ const c=document.createElement("span"); c.textContent="закупка "+fmt(i.cost); m.append(c); }
+  if(i.barcode){ const c=document.createElement("span"); c.className="mono"; c.textContent="ШК "+i.barcode; m.append(c); }
+  if(i.example){ const x=document.createElement("span"); x.className="tag ex"; x.textContent="пример"; m.append(x); }
+  const p=document.createElement("div"); p.className="right";
+  const s=document.createElement("strong"); const hasP=Number(i.price)>0; s.textContent=hasP?som(i.price):"нет цены"; if(!hasP) s.style.color="var(--bad)"; p.append(s);
+  if(i.cost>0&&role==="owner"){ const pr=i.price-i.cost,g=document.createElement("span"); g.className=pr>=0?"pos":"neg"; g.textContent=(pr>=0?"+":"")+fmt(pr)+" ("+Math.round(pr/i.cost*100)+"%)"; p.append(g); }
+  const go=()=>role==="owner"?openItem(i):openPrice(i);
+  r.append(th,n,p,m); r.onclick=go; r.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} };
+  return r;
+}
+function renderGoods(){
+  document.querySelectorAll("#admin .tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.sec===sec)));
+  $("#cnt-acc").textContent=items.filter(i=>i.sec==="acc").length+" тов.";
+  $("#cnt-ps").textContent=items.filter(i=>i.sec==="ps").length+" тов.";
+  const inSec=items.filter(i=>i.sec===sec), chips=$("#chips"); chips.innerHTML="";
+  ["Все","Без цены",...catsFor(sec)].forEach(c=>{ const n=c==="Все"?inSec.length:c==="Без цены"?inSec.filter(i=>!(Number(i.price)>0)).length:inSec.filter(i=>i.cat===c).length; const b=document.createElement("button"); b.className="chip"; b.type="button"; b.setAttribute("aria-pressed",String(c===cat)); b.textContent=c; const sm=document.createElement("b"); sm.textContent=n; b.append(sm); b.onclick=()=>{cat=c;renderGoods();}; chips.append(b); });
+  const q=$("#q").value.trim().toLowerCase();
+  const rows=inSec.filter(i=>(cat==="Все"||(cat==="Без цены"?!(Number(i.price)>0):i.cat===cat))&&(!q||(i.name||"").toLowerCase().includes(q)||(i.barcode||"").includes(q))).sort(sortItems);
+  const list=$("#list"); list.innerHTML="";
+  if(!rows.length){ const e=document.createElement("div"); e.className="empty"; e.textContent=inSec.length?"Ничего не найдено.":"В этом разделе пока нет товаров. Нажмите «+ Новый товар»."; list.append(e); return; }
+  rows.forEach(i=>list.append(itemRow(i)));
+}
+$("#q").oninput=renderGoods;
+$("#addBtn").onclick=()=>openItem(null);
+
+/* ---- log ---- */
+function renderLog(){
+  const box=$("#log"); box.innerHTML="";
+  const auto=o=>o.type==="price"&&!(Number(o.prev)>0)&&ops.some(x=>(x.type==="sale"||x.type==="sret")&&x.itemId===o.itemId&&Math.abs((x.ts||0)-(o.ts||0))<15000);
+  const rows=ops.filter(o=>(role==="owner"||o.type==="sale"||o.type==="sret"||o.type==="price")&&!auto(o)).sort((a,b)=>b.ts-a.ts).slice(0,300);
+  if(!rows.length){ const e=document.createElement("div"); e.className="empty"; e.textContent="Операций пока нет. Нажмите «+» внизу, чтобы провести продажу или закупку."; box.append(e); return; }
+  rows.forEach(o=>{
+    const r=document.createElement("div"); r.className="row"; r.tabIndex=0; r.setAttribute("role","button");
+    const n=document.createElement("div"); n.className="name"; n.textContent=OPS[o.type]?.t||o.type;
+    const m=document.createElement("div"); m.className="meta";
+    const d=new Date(o.ts); const ds=document.createElement("span"); ds.textContent=d.toLocaleDateString("ru-RU")+" "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}); m.append(ds);
+    if(o.name){ const s=document.createElement("span"); s.textContent=o.type==="price"?`${o.name}: было ${som(o.prev)}`:o.name+(o.type==="inv"?` → ${o.qty} шт`:` × ${o.qty}`); m.append(s); }
+    if(o.note){ const s=document.createElement("span"); s.textContent=o.note; m.append(s); }
+    const p=document.createElement("div"); p.className="right";
+    const amt=OPS[o.type]?.money?o.amount:o.type==="inv"?null:o.type==="price"?o.price:(o.qty||0)*(o.price||0);
+    const s=document.createElement("strong"); s.textContent=amt==null?"—":som(amt); p.append(s);
+    r.append(n,p,m);
+    if(role!=="owner"){ r.style.cursor="default"; r.removeAttribute("role"); r.removeAttribute("tabindex"); box.append(r); return; }
+    const del=document.createElement("span"); del.textContent="отменить"; del.style.color="var(--muted)"; p.append(del);
+    const undo=async()=>{
+      if(!r.dataset.arm){ r.dataset.arm="1"; del.textContent="нажмите ещё раз"; del.style.color="var(--bad)"; setTimeout(()=>{ if(r.isConnected){ r.dataset.arm=""; del.textContent="отменить"; del.style.color="var(--muted)"; } },3000); return; }
+      try{ const it=items.find(x=>x.id===o.itemId);
+        if(it&&o.type==="inv"&&o.prevQty!=null) await putItem({...it,qty:o.prevQty,qtyTs:o.ts});
+        if(it&&o.type==="price") await putPrice(it.id,Number(o.prev)||0,Date.now());
+        await delOp(o.id); status("Операция отменена");
+      }catch(e){ status(errMsg(e)); }
+    };
+    r.onclick=undo; r.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();undo();} };
+    box.append(r);
+  });
+}
+function renderAll(){ recalc(); if(mode!=="admin") return; renderBanner(); if(view==="home") renderHome(); if(view==="goods") renderGoods(); if(view==="log") renderLog(); }
+
+/* ---- sheets ---- */
+function openSheet(id){ $(id).hidden=false; }
+function closeSheets(){ document.querySelectorAll("#admin .sheet").forEach(s=>s.hidden=true); }
+document.querySelectorAll("#admin .sheet").forEach(s=>s.addEventListener("click",e=>{ if(e.target===s) closeSheets(); }));
+document.querySelectorAll("#admin [data-close]").forEach(b=>b.onclick=closeSheets);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeSheets(); $("#sh-sheet").hidden=true; } });
+function buildGrid(){
+const grid=$("#actgrid"); grid.innerHTML="";
+Object.entries(OPS).filter(([k,v])=>!v.noGrid&&(role==="owner"||["bc","sale","sret"].includes(k))).forEach(([k,v])=>{ const b=document.createElement("button"); b.className="act"; b.type="button"; b.innerHTML=`<i>${v.ic}</i>`; const sp=document.createElement("span"); sp.textContent=v.t; b.append(sp);
+  b.onclick=()=>{ closeSheets(); if(k==="item") openItem(null); else if(k==="bc") openBc(); else if(k==="shop") openShopSheet(); else if(k==="backup") exportBackup(); else openOp(k); }; grid.append(b); });
+}
+buildGrid();
+$("#fab").onclick=()=>openSheet("#actSheet");
+$("#fabBc").innerHTML=BARS; $("#fabBc").onclick=()=>openBc();
+
+/* ---- images ---- */
+function toCanvas(file,max){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file),im=new Image(); im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c); }; im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"));}; im.src=url; }); }
+const toBlob=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",q));
+
+/* ---- barcode ---- */
+let zxP=null;
+function loadZXing(){ if(window.ZXing) return Promise.resolve(); if(!zxP) zxP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"; s.onload=res; s.onerror=()=>{zxP=null;rej(new Error("zxing"));}; document.head.append(s); }); return zxP; }
+async function decodeBarcode(file){
+  const c=await toCanvas(file,1600);
+  if("BarcodeDetector" in window){ try{ const r=await new BarcodeDetector().detect(c); if(r&&r[0]) return r[0].rawValue; }catch(e){} }
+  await loadZXing();
+  const hints=new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  const reader=new ZXing.BrowserMultiFormatReader(hints);
+  const im=new Image(); im.src=c.toDataURL("image/jpeg",.92); await im.decode();
+  const r=await reader.decodeFromImageElement(im);
+  return r.getText ? r.getText() : r.text;
+}
+async function scanInto(file, onCode, busyEl){
+  const old=busyEl?busyEl.firstChild.textContent:"";
+  if(busyEl) busyEl.firstChild.textContent="Распознаю…";
+  try{ const code=await decodeBarcode(file); if(code) onCode(String(code).trim()); else throw 0; }
+  catch(e){ status("Штрихкод не распознан. Сфотографируйте ближе, ровно и при хорошем свете, или введите цифры вручную."); $("#bc-res").textContent=$("#bcSheet").hidden?"":"Штрихкод не распознан. Сфотографируйте ближе и ровнее или введите цифры вручную."; }
+  finally{ if(busyEl) busyEl.firstChild.textContent=old; }
+}
+function openBc(prefill){
+  closeSheets(); $("#bc-in").value=prefill||""; $("#bc-res").innerHTML=""; openSheet("#bcSheet");
+  if(prefill) showCode(prefill); else setTimeout(()=>$("#bc-in").focus(),30);
+}
+function showCode(code){
+  code=String(code).trim(); if(!code) return;
+  $("#bc-in").value=code;
+  const res=$("#bc-res"); res.innerHTML="";
+  const it=items.find(i=>(i.barcode||"")===code);
+  if(it){
+    const f=document.createElement("div"); f.className="found";
+    f.append(picture(it.photo,"thumb",CAM));
+    const info=document.createElement("div"); const n=document.createElement("div"); n.className="name"; n.textContent=it.name;
+    const m=document.createElement("div"); m.className="meta"; m.textContent=`${som(it.price)} · ${qn(it)} шт · ${it.cat}`; info.append(n,m); f.append(info);
+    const acts=document.createElement("div"); acts.className="acts";
+    (role==="owner"?[["sale","Продажа"],["buy","Закупка"],["edit","Изменить"]]:[["sale","Продажа"],["price","Цена"],["sret","Возврат"]]).forEach(([k,t])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"+(k==="edit"?" ghost":""); b.textContent=t; b.onclick=()=>{ closeSheets(); k==="edit"?openItem(it):k==="price"?openPrice(it):openOp(k,it.id); }; acts.append(b); });
+    f.append(acts); res.append(f);
+  } else {
+    const p=document.createElement("p"); p.className="hint"; p.textContent=`Товара со штрихкодом ${code} нет.`;
+    const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent="Создать товар с этим кодом"; b.onclick=()=>{ closeSheets(); openItem(null,{barcode:code}); };
+    if(role==="owner") res.append(p,b); else { p.textContent+=" Сообщите администратору, чтобы он добавил товар."; res.append(p); }
+  }
+}
+$("#bcForm").onsubmit=e=>{ e.preventDefault(); showCode($("#bc-in").value); };
+$("#bc-photo").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) scanInto(f,showCode,$("#bc-cam")); };
+$("#f-bc-photo").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) scanInto(f,c=>{ $("#f-bc").value=c; status("Штрихкод распознан: "+c); },e.target.parentElement); };
+// hardware scanner (types like a keyboard and ends with Enter)
+let kb="", kbT=0;
+document.addEventListener("keydown",e=>{
+  if(mode!=="admin") return;
+  const t=e.target; if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+  if(e.key==="Enter"){ if(kb.length>=4){ e.preventDefault(); if(!$("#opSheet").hidden&&isCartOp(opType)) addByCode(kb); else openBc(kb); } kb=""; return; }
+  if(e.key.length===1 && !e.ctrlKey && !e.metaKey){ const now=Date.now(); if(now-kbT>80) kb=""; kb+=e.key; kbT=now; }
+});
+
+/* ---- live camera scanner ---- */
+let liveStop=null;
+function beep(){ try{ navigator.vibrate&&navigator.vibrate(60); const A=window.AudioContext||window.webkitAudioContext; if(!A) return; const a=beep.ctx||(beep.ctx=new A()), o=a.createOscillator(), g=a.createGain(); o.frequency.value=1600; g.gain.value=.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+.09); }catch(e){} }
+async function liveScan(onCode, opts){
+  opts=opts||{};
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return false;
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false}); }
+  catch(e){ status("Нет доступа к камере. Разрешите камеру для этого сайта в настройках браузера."); return false; }
+  const box=document.createElement("div"); box.id="live";
+  box.innerHTML='<video playsinline muted autoplay></video><div class="frame"></div><div class="lbar"><div class="lmsg">Наведите камеру на штрихкод</div><div class="lrow"><button type="button" class="btn">Готово</button></div></div>';
+  document.body.append(box); beep.ctx||beep();
+  const v=box.querySelector("video"), fr=box.querySelector(".frame"), msg=box.querySelector(".lmsg");
+  v.srcObject=stream; try{ await v.play(); }catch(e){}
+  let det=null; if("BarcodeDetector" in window){ try{ det=new BarcodeDetector(); }catch(e){} }
+  let zx=null, zxHints=null;
+  if(!det){ try{ await loadZXing(); zx=new ZXing.MultiFormatReader(); zxHints=new Map(); zxHints.set(ZXing.DecodeHintType.TRY_HARDER,true); zx.setHints(zxHints); }catch(e){ zx=null; } if(!zx){ stream.getTracks().forEach(t=>t.stop()); box.remove(); status("Живой сканер не загрузился (нет интернета?). Нажмите ещё раз, чтобы сфотографировать штрихкод."); return false; } }
+  const cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true});
+  let alive=true, last="", lastT=0, busy=false;
+  const stop=()=>{ if(!alive) return; alive=false; stream.getTracks().forEach(t=>t.stop()); box.remove(); liveStop=null; };
+  liveStop=stop;
+  box.querySelector(".btn").onclick=stop;
+  async function tick(){
+    if(!alive) return;
+    if(!busy && v.videoWidth){
+      busy=true; let code=null;
+      try{
+        if(det){ const r=await det.detect(v); if(r&&r[0]) code=r[0].rawValue; }
+        else if(zx){
+          const w=v.videoWidth, h=v.videoHeight, cw=Math.round(w*.9), ch=Math.round(h*.45);
+          cv.width=cw; cv.height=ch; cx.drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
+          try{ const bm=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv))); const r=zx.decode(bm); code=r.getText?r.getText():r.text; }catch(e){}
+        }
+      }catch(e){}
+      busy=false;
+      if(code){ code=String(code).trim(); const now=Date.now();
+        const same=code===last && now-lastT<1500; if(code===last) lastT=now;
+        if(code && !same){
+          last=code; lastT=now; beep(); fr.classList.add("hit"); setTimeout(()=>fr.classList.remove("hit"),400);
+          if(opts.multi){ const t=onCode(code); msg.textContent=t||("Добавлено: "+code); }
+          else { stop(); onCode(code); return; }
+        }
+      }
+    }
+    setTimeout(tick, det?120:200);
+  }
+  tick();
+  return true;
+}
+function hookLive(inputSel, onCode, opts){
+  const inp=$(inputSel); if(!inp||window.claude) return;
+  inp.addEventListener("click",async e=>{
+    if(inp.dataset.fallback){ delete inp.dataset.fallback; return; }
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return;
+    e.preventDefault();
+    const ok=await liveScan(onCode, typeof opts==="function"?opts():opts);
+    if(!ok){ inp.dataset.fallback="1"; }
+  });
+}
+hookLive("#bc-photo", c=>{ closeSheets(); openBc(c); });
+hookLive("#f-bc-photo", c=>{ $("#f-bc").value=c; status("Штрихкод: "+c); });
+hookLive("#o-photo", c=>{ const it=items.find(i=>(i.barcode||"")===c); addByCode(c); return it?("Добавлено: "+it.name):("Нет товара с кодом "+c); }, {multi:true});
+$("#fabBc").onclick=async()=>{ if(window.claude){ openBc(); return; } if(!(await liveScan(c=>openBc(c)))) openBc(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&liveStop) liveStop(); });
+
+/* ---- item form ---- */
+function fillCats(){ const dl=$("#catList"); dl.innerHTML=""; catsFor($("#f-sec").value).forEach(c=>{const o=document.createElement("option");o.value=c;dl.append(o);}); }
+function updCalc(){ const c=+$("#f-cost").value||0,p=+$("#f-price").value||0; $("#calc").textContent=c>0&&p>0?`Прибыль с одной штуки: ${fmt(p-c)} сом (${Math.round((p-c)/c*100)}%)`:""; }
+function showPhoto(){ const pv=$("#f-pv"); pv.innerHTML=""; if(photo){ const im=document.createElement("img"); im.src=photo; im.alt="Фото товара"; pv.append(im); } else pv.innerHTML=CAM; $("#f-photo-del").hidden=!photo; }
+function openItem(i,pre){
+  if(role!=="owner") return;
+  editing=i||null; $("#itemTitle").textContent=i?"Изменить товар":"Новый товар";
+  $("#f-name").value=i?.name||""; $("#f-sec").value=i?.sec||sec; fillCats();
+  $("#f-cat").value=i?.cat||(cat!=="Все"&&cat!=="Без цены"?cat:""); $("#f-cost").value=i?.cost||""; $("#f-price").value=i?.price||""; $("#f-qty").value=i?qn(i):"";
+  $("#f-bc").value=i?.barcode||pre?.barcode||"";
+  $("#f-mk").value=i&&i.cost>0?Math.round((i.price-i.cost)/i.cost*100):30;
+  const d=$("#delBtn"); d.hidden=!i; d.textContent="Удалить"; d.dataset.arm=""; d.classList.remove("danger");
+  photo=i?.photo||null; showPhoto(); updCalc(); openSheet("#itemSheet"); setTimeout(()=>$("#f-name").focus(),30);
+}
+$("#f-sec").onchange=fillCats;
+$("#f-cost").oninput=$("#f-mk").oninput=()=>{ const c=+$("#f-cost").value,mk=$("#f-mk").value; if(c>0&&mk!=="") $("#f-price").value=Math.round(c*(1+(+mk)/100)); updCalc(); };
+$("#f-price").oninput=()=>{ const c=+$("#f-cost").value,p=+$("#f-price").value; if(c>0) $("#f-mk").value=Math.round((p-c)/c*100); updCalc(); };
+$("#f-photo").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const pv=$("#f-pv"); pv.textContent="…";
+  try{
+    const assets=assetsP?await assetsP:null;
+    if(assets){ const c=await toCanvas(f,900); const a=await assets.upload(await toBlob(c,.82)); photo=a.url; }
+    else { const c=await toCanvas(f,420); photo=c.toDataURL("image/jpeg",.72); }
+  }catch(err){ try{ const c=await toCanvas(f,420); photo=c.toDataURL("image/jpeg",.72); }catch(e2){ status("Не удалось загрузить фото. Попробуйте другое."); } }
+  showPhoto();
+};
+$("#f-photo-del").onclick=()=>{ photo=null; showPhoto(); };
+$("#itemForm").onsubmit=async e=>{
+  e.preventDefault();
+  const bc=$("#f-bc").value.trim();
+  const it={ id:editing?.id||newId("i"), name:$("#f-name").value.trim(), sec:$("#f-sec").value, cat:$("#f-cat").value.trim()||"Без категории", cost:+$("#f-cost").value||0, price:+$("#f-price").value||0, qty:+$("#f-qty").value||0, barcode:bc||null, example:false, photo:photo||null };
+  if(!it.name) return;
+  it.priceTs=(editing&&it.price===(Number(editing.price)||0))?(Number(editing.priceTs)||0):Date.now();
+  { const nq=it.qty, keep=editing&&nq===qn(editing); it.qty=keep?(Number(editing.qty)||0):nq; it.qtyTs=keep?(Number(editing.qtyTs)||0):Date.now(); }
+  const dup=bc&&items.find(x=>x.barcode===bc&&x.id!==it.id);
+  if(dup){ status(`Штрихкод ${bc} уже есть у товара «${dup.name}».`); return; }
+  closeSheets(); if(view!=="goods") setView("goods"); if(sec!==it.sec) setSec(it.sec);
+  try{ await putItem(it); status("Сохранено"); }catch(err){ status(errMsg(err)); }
+};
+$("#delBtn").onclick=async()=>{
+  const b=$("#delBtn"); if(!b.dataset.arm){ b.dataset.arm="1"; b.textContent="Точно удалить?"; b.classList.add("danger"); return; }
+  const id=editing.id; closeSheets();
+  try{ await delItem(id); status("Удалено"); }catch(err){ status(errMsg(err)); }
+};
+
+/* ---- operations ---- */
+function fillItemSelect(sel){
+  const s=$("#o-item"); s.innerHTML="";
+  if(!items.length){ const o=document.createElement("option"); o.value=""; o.textContent="Сначала добавьте товар"; s.append(o); return; }
+  [["acc","Аксессуары"],["ps","PlayStation"]].forEach(([k,lbl])=>{
+    const its=items.filter(i=>i.sec===k).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru")); if(!its.length) return;
+    const g=document.createElement("optgroup"); g.label=lbl;
+    its.forEach(i=>{ const o=document.createElement("option"); o.value=i.id; o.textContent=`${i.name} · ${qn(i)} шт`; g.append(o); });
+    s.append(g);
+  });
+  if(sel) s.value=sel;
+}
+function prefillOp(){ const it=items.find(i=>i.id===$("#o-item").value),def=OPS[opType]; if(opType==="inv") $("#o-qty").value=qn(it); else if(it&&def.priceFrom) $("#o-price").value=it[def.priceFrom]||""; updOpCalc(); }
+let cart=[];
+const isTouch=()=>{ try{ return matchMedia("(pointer:coarse)").matches; }catch(e){ return false; } };
+const isCartOp=t=>!!OPS[t]?.sign;
+function cartTotal(){ return cart.reduce((a,l)=>a+(l.qty||0)*(l.price||0),0); }
+function renderCart(){
+  const box=$("#o-lines"); box.innerHTML="";
+  $("#o-head").hidden=!cart.length;
+  if(!cart.length){ const e=document.createElement("div"); e.className="empty"; e.textContent="Пока ничего не выбрано. Нажмите на товар в списке выше, отсканируйте штрихкод или начните вводить название."; box.append(e); }
+  cart.forEach((l,idx)=>{
+    const it=items.find(i=>i.id===l.id); if(!it) return;
+    const row=document.createElement("div"); row.className="cline";
+    const nm=document.createElement("div"); nm.className="name"; nm.textContent=it.name;
+    const sm=document.createElement("small"); const left=qn(it)+OPS[opType].sign*(l.qty||0); sm.textContent=`на складе ${qn(it)} шт`; if(opType==="sale"&&left<0){ sm.className="over"; sm.textContent=`на складе только ${qn(it)} шт`; } nm.append(sm);
+    const q=document.createElement("input"); q.type="number"; q.min="1"; q.step="1"; q.inputMode="numeric"; q.value=l.qty; q.setAttribute("aria-label","Количество");
+    q.oninput=()=>{ l.qty=Math.max(0,Math.round(+q.value||0)); updOpCalc(); const lf=qn(it)+OPS[opType].sign*l.qty; sm.className=opType==="sale"&&lf<0?"over":""; sm.textContent=opType==="sale"&&lf<0?`на складе только ${qn(it)} шт`:`на складе ${qn(it)} шт`; };
+    const pr=document.createElement("input"); pr.type="number"; pr.min="0"; pr.step="1"; pr.inputMode="numeric"; pr.value=l.price||""; pr.placeholder="цена"; pr.onfocus=()=>pr.select(); pr.setAttribute("aria-label","Цена за штуку");
+    pr.oninput=()=>{ l.price=Math.max(0,Math.round(+pr.value||0)); updOpCalc(); };
+    [q,pr].forEach(el=>el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#o-find").focus(); } }));
+    const x=document.createElement("button"); x.type="button"; x.className="x"; x.textContent="×"; x.setAttribute("aria-label","Убрать из списка"); x.onclick=()=>{ cart.splice(idx,1); renderCart(); };
+    row.append(nm,q,pr,x); box.append(row);
+  });
+  updOpCalc();
+}
+function addToCart(it){
+  const l=cart.find(x=>x.id===it.id);
+  if(l) l.qty++; else cart.push({id:it.id,qty:1,price:Number(it[OPS[opType].priceFrom])||0});
+  if(opType==="sale"&&!(Number(it.price)>0)) status(`У «${it.name}» нет цены продажи. Впишите цену в списке${role==="owner"?"":" или через «Цена»"}.`);
+  renderCart();
+}
+function addByCode(code){
+  code=String(code).trim(); const it=items.find(i=>(i.barcode||"")===code);
+  if(it){ addToCart(it); return true; }
+  status(`Товара со штрихкодом ${code} нет.`); return false;
+}
+function findMatches(q){
+  q=q.trim().toLowerCase(); if(!q) return [...items].sort((a,b)=>(a.sec||"").localeCompare(b.sec||"")||sortItems(a,b));
+  return items.filter(i=>(i.name||"").toLowerCase().includes(q)||(i.barcode||"").startsWith(q)).sort((a,b)=>(b.barcode===q)-(a.barcode===q)||(qn(b)>0)-(qn(a)>0)||(a.name||"").localeCompare(b.name||"","ru")).slice(0,8);
+}
+function renderSugg(){
+  const box=$("#o-sugg"), list=findMatches($("#o-find").value); box.innerHTML=""; box.hidden=!list.length;
+  const showAll=!$("#o-find").value.trim(); let lastH=null;
+  list.forEach(it=>{ if(showAll){ const h=(it.sec==="ps"?"PlayStation · ":"")+(it.cat||"Без категории"); if(h!==lastH){ lastH=h; const d=document.createElement("div"); d.className="sugg-h"; d.textContent=h; box.append(d); } }
+    const b=document.createElement("button"); b.type="button"; b.className="sugg"; const a=document.createElement("span"); a.textContent=it.name; const c=document.createElement("span"); c.textContent=`${som(it[OPS[opType].priceFrom]||0)} · ${qn(it)} шт`; b.append(a,c);
+    b.onclick=()=>{ const typed=$("#o-find").value.trim(); addToCart(it); if(typed){ $("#o-find").value=""; renderSugg(); } if(!isTouch()) $("#o-find").focus(); }; box.append(b); });
+}
+$("#o-find").oninput=renderSugg;
+$("#o-find").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return; e.preventDefault();
+  const v=$("#o-find").value.trim(); if(!v) return;
+  const exact=items.find(i=>(i.barcode||"")===v);
+  if(exact) addToCart(exact); else { const m=findMatches(v); if(m.length) addToCart(m[0]); else { status(`Не найдено: ${v}`); return; } }
+  $("#o-find").value=""; renderSugg();
+});
+$("#o-photo").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) scanInto(f,addByCode,$("#o-cam")); };
+function updOpCalc(){
+  if(isCartOp(opType)){
+    const tot=cartTotal(), n=cart.reduce((a,l)=>a+(l.qty||0),0);
+    $("#o-total").textContent=cart.length?`Итого: ${som(tot)}`:"";
+    let t=cart.length?`${cart.length} поз., ${n} шт`:"";
+    if(opType==="sale"&&role==="owner"&&cart.length){ const pf=cart.reduce((a,l)=>{ const it=items.find(i=>i.id===l.id); return a+(l.qty||0)*((l.price||0)-(it?.cost||0)); },0); t+=` · прибыль ${som(pf)}`; }
+    $("#opCalc").textContent=t; return;
+  }
+  const it=items.find(i=>i.id===$("#o-item").value),def=OPS[opType]; let t="";
+  if(def.money) t="";
+  else if(opType==="inv"){ if(it) t=`Было: ${qn(it)} шт, станет: ${+$("#o-qty").value||0} шт`; }
+  else { const q=+$("#o-qty").value||0,p=+$("#o-price").value||0; t=`Итого: ${som(q*p)}`; if(it) t+=` · остаток станет ${qn(it)+def.sign*q} шт`; if(opType==="sale"&&it&&it.cost) t+=` · прибыль ${som(q*(p-it.cost))}`; }
+  $("#opCalc").textContent=t;
+}
+function openOp(type,itemId){
+  opType=type; const def=OPS[type];
+  $("#opTitle").textContent=def.t; $("#o-note").value=""; $("#o-amount").value="";
+  const cartMode=isCartOp(type);
+  $("#cartBox").hidden=!cartMode; $("#opItemBox").hidden=!!def.money||cartMode; $("#opMoneyBox").hidden=!def.money;
+  $("#o-price-l").hidden=type==="inv";
+  $("#o-qty-t").textContent=type==="inv"?"Фактический остаток, шт":"Количество, шт";
+  $("#o-price").readOnly=false;
+  $("#opSave").disabled=false; $("#opSave").textContent="Провести";
+  if(cartMode){
+    cart=[]; $("#o-find").value=""; renderSugg(); $("#o-sugg").scrollTop=0;
+    if(itemId){ const it=items.find(i=>i.id===itemId); if(it) cart.push({id:it.id,qty:1,price:Number(it[def.priceFrom])||0}); }
+    renderCart(); openSheet("#opSheet"); if(!isTouch()) setTimeout(()=>$("#o-find").focus(),30); return;
+  }
+  $("#o-qty").value=1; fillItemSelect(itemId); prefillOp();
+  openSheet("#opSheet"); setTimeout(()=>(def.money?$("#o-amount"):(itemId?$("#o-qty"):$("#o-item"))).focus(),30);
+}
+$("#o-item").onchange=prefillOp; $("#o-qty").oninput=$("#o-price").oninput=updOpCalc;
+$("#opForm").onsubmit=async e=>{
+  e.preventDefault();
+  const def=OPS[opType],note=$("#o-note").value.trim(),ts=Date.now();
+  if(role!=="owner"&&!["sale","sret"].includes(opType)) return;
+  if(isCartOp(opType)){
+    if(e.submitter&&e.submitter.id!=="opSave") return;
+    const lines=cart.filter(l=>l.qty>0&&items.some(i=>i.id===l.id));
+    if(!lines.length){ status("Добавьте хотя бы один проданный товар."); return; }
+    const tot=cartTotal(), check=cart.check||(cart.check=newId("c")), btn=$("#opSave"), calc=$("#opCalc");
+    btn.disabled=true; btn.textContent="Сохраняю…"; let done=0;
+    try{
+      for(const l of lines){ const it=items.find(i=>i.id===l.id);
+        l.opId=l.opId||newId("o");
+        await withTimeout(putOp({id:l.opId,type:opType,itemId:it.id,name:it.name,qty:l.qty,price:l.price,cost:it.cost||0,note,ts,check}),15000);
+        l.saved=true; done++;
+        try{ if(opType==="sale"&&l.price>0&&!(Number(it.price)>0)) await withTimeout(setPrice(it,l.price),15000);
+             if(opType==="buy"&&l.price>0&&l.price!==it.cost) await withTimeout(putItem({...it,cost:l.price}),15000); }catch(e){}
+      }
+      cart=[]; btn.disabled=false; btn.textContent="Провести"; closeSheets();
+      if(view!=="log") setView("log");
+      status(`${def.t} сохранена: ${lines.length} поз. на ${som(tot)}`);
+    }catch(err){
+      cart=cart.filter(l=>!l.saved); renderCart();
+      btn.disabled=false; btn.textContent="Провести ещё раз";
+      const m=(err&&err.code==="timeout"?"Нет связи: продажа не сохранилась. Проверьте интернет и нажмите «Провести ещё раз».":errMsg(err))+(done?` (уже сохранено ${done} поз.)`:"");
+      calc.innerHTML=""; const e=document.createElement("span"); e.className="oerr"; e.textContent=m; calc.append(e); status(m);
+    }
+    return;
+  }
+  try{
+    if(def.money){ const amount=+$("#o-amount").value||0; if(!amount){ status("Введите сумму."); return; } closeSheets(); await putOp({id:newId("o"),type:opType,amount,note,ts}); status(def.t+": проведено"); }
+    else {
+      const it=items.find(i=>i.id===$("#o-item").value); if(!it){ status("Выберите товар."); return; }
+      const q=+$("#o-qty").value||0,price=+$("#o-price").value||0;
+      if(opType!=="inv"&&!q){ status("Укажите количество."); return; }
+      closeSheets();
+      if(opType==="inv"){ await putOp({id:newId("o"),type:"inv",itemId:it.id,name:it.name,qty:q,prevQty:qn(it),note,ts}); await putItem({...it,qty:q,qtyTs:ts}); }
+      else { await putOp({id:newId("o"),type:opType,itemId:it.id,name:it.name,qty:q,price,cost:it.cost||0,note,ts}); if(opType==="buy"&&price>0&&price!==it.cost) await putItem({...it,cost:price}); }
+      status(def.t+": проведено");
+    }
+  }catch(err){ status(errMsg(err)); }
+};
+
+/* ---- price (cashier and owner) ---- */
+let priceItem=null;
+function openPrice(it){
+  closeSheets(); priceItem=it;
+  $("#pr-title").textContent=it.name;
+  $("#pr-info").textContent=`Сейчас: ${som(it.price)} · на складе ${qn(it)} шт`+(it.barcode?` · ШК ${it.barcode}`:"");
+  $("#pr-price").value=it.price||""; openSheet("#priceSheet"); setTimeout(()=>{ $("#pr-price").focus(); $("#pr-price").select(); },30);
+}
+$("#pr-sell").onclick=()=>{ const it=priceItem; closeSheets(); if(it) openOp("sale",it.id); };
+$("#priceForm").onsubmit=async e=>{
+  e.preventDefault(); const it=priceItem; if(!it) return;
+  const p=Math.round(+$("#pr-price").value||0); closeSheets();
+  if(p===(Number(it.price)||0)) return;
+  try{ await setPrice(it,p); status(`Цена «${it.name}»: ${som(p)}`); }catch(err){ status(errMsg(err)); }
+};
+
+/* ---- storefront settings ---- */
+function openShopSheet(){ closeSheets(); $("#v-phone").value=settings.phone||""; $("#v-addr").value=settings.address||""; $("#v-hours").value=settings.hours||""; renderBanner(); openSheet("#vSheet"); }
+$("#openShop").onclick=openShopSheet;
+$("#v-preview").onclick=()=>{ closeSheets(); setMode("shop"); };
+$("#vForm").onsubmit=async e=>{
+  e.preventDefault();
+  const s={phone:$("#v-phone").value.trim(),address:$("#v-addr").value.trim(),hours:$("#v-hours").value.trim()};
+  try{ if(JSON.stringify(s)!==JSON.stringify({phone:settings.phone||"",address:settings.address||"",hours:settings.hours||""})) await putSettings(s); }
+  catch(err){ status(errMsg(err)); return; }
+  if(!catalogStale()){ closeSheets(); status("Витрина уже актуальна."); return; }
+  publishShop($("#v-publish"));
+};
+
+/* ---- full backup (items, sales, prices, settings) ---- */
+async function exportBackup(){
+  if(role!=="owner") return;
+  if(!gotItems||!gotOps){ status("Данные ещё загружаются, подождите пару секунд."); return; }
+  const d=new Date(), day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const data={app:"joystick-kassa",v:1,exported:Date.now(),items:rawItems,ops,prices,settings};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"}), name="joystick-backup-"+day+".json";
+  try{
+    const dl=window.claude?await window.claude.use("downloads"):null;
+    if(dl) await dl.save({filename:name,data:blob});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+    status(`Копия сохранена: ${rawItems.length} товаров, ${ops.length} операций.`);
+  }catch(e){ if(e?.code!=="declined") status("Не удалось сохранить копию."); }
+}
+
+/* ---- export for GitHub ---- */
+function blobToData(b){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b); }); }
+async function inlinePhoto(src){
+  if(!src) return null; if(src.startsWith("data:")) return src;
+  try{ const r=await fetch(src); if(!r.ok) return null; const b=await r.blob();
+    try{ const c=await toCanvas(new File([b],"p.jpg",{type:b.type||"image/jpeg"}),600); return c.toDataURL("image/jpeg",.78); }catch(e){ return await blobToData(b); }
+  }catch(e){ return null; }
+}
+$("#v-download").onclick=async e=>{
+  const btn=e.currentTarget;
+  const dl=window.claude?await window.claude.use("downloads"):null;
+  if(!dl && !ghMode){ status("Скачивание недоступно в этом просмотре."); return; }
+  const list=buildCatalogItems();
+  if(!list.length){ status("Сначала добавьте свои товары: примеры на сайт не попадают."); return; }
+  btn.disabled=true; btn.textContent="Готовлю файл…";
+  try{
+    const out=[]; for(const i of list) out.push({...i, photo: await inlinePhoto(i.photo)});
+    const html=pageSource({updated:Date.now(), shop:buildShop(), items:out});
+    const blob=new Blob([html],{type:"text/html"});
+    if(dl) await dl.save({filename:"index.html", data:blob});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="index.html"; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+    status("Файл index.html сохранён. Загрузите его в GitHub.");
+  }catch(err){ if(err?.code!=="declined") status("Не удалось сохранить файл."); }
+  finally{ btn.disabled=false; btn.textContent="Скачать сайт для GitHub"; }
+};
+
+/* ---- one-time import of the site's catalog into the shared base ---- */
+function dataUrlToBlob(u){ const [h,b]=u.split(","); const bin=atob(b), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"}); }
+function offerImport(empty){
+  let card=$("#importCard");
+  const src=(CATALOG.items||[]);
+  if(!empty||role!=="owner"||!src.length){ if(card) card.remove(); return; }
+  if(card) return;
+  card=document.createElement("div"); card.id="importCard"; card.className="banner";
+  const t=document.createElement("span"); t.textContent=`В базе пока нет товаров. Перенести ${src.length} товаров с сайта (названия, цены, фото)? Остаток будет 1 шт у тех, что «в наличии».`;
+  const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent="Перенести товары";
+  b.onclick=async()=>{
+    b.disabled=true; const assets=assetsP?await assetsP:null; const now=Date.now(); let n=0;
+    for(const c of src){
+      let ph=c.photo||null;
+      if(ph&&ph.startsWith("data:")&&assets){ try{ ph=(await assets.upload(dataUrlToBlob(ph))).url; }catch(e){} }
+      try{ await putItem({id:c.id, name:c.name, sec:c.sec, cat:c.cat||"Без категории", cost:0, price:Number(c.price)||0, qty:c.inStock?1:0, qtyTs:now, priceTs:now, barcode:null, example:false, photo:ph}); }catch(e){ status(errMsg(e)); b.disabled=false; return; }
+      b.textContent=`Переношу… ${++n} из ${src.length}`;
+    }
+    card.remove(); status(`Готово: перенесено ${n} товаров.`);
+  };
+  card.append(t,b); $("#shopBanner").before(card);
+}
+
+/* ---- boot ---- */
+function startLocal(){
+  local=true;
+  try{ rawItems=JSON.parse(lsGet("jk-items")||"[]"); prices=JSON.parse(lsGet("jk-prices")||"{}"); ops=JSON.parse(lsGet("jk-ops")||"[]"); settings=JSON.parse(lsGet("jk-settings")||"{}"); }catch(e){ rawItems=[]; prices={}; ops=[]; settings={}; }
+  applyPrices();
+  gotItems=gotOps=true; maybeMigrate();
+  renderAll(); status("Данные сохраняются только на этом устройстве.");
+}
+async function startAdmin(){
+  const cl=window.claude;
+  assetsP=cl.use("assets").catch(()=>null);
+  if(!db) db=await cl.use("db");
+  if(!db){ if(role==="owner") startLocal(); else status("Нет связи с базой."); return; }
+  const timer=setTimeout(()=>status("Не получается загрузить данные, проверьте интернет."),10000);
+  db.collection("items").onSnapshot(s=>{ if(!s.metadata.fromCache){clearTimeout(timer);status("");} rawItems=s.docs.map(d=>({id:d.id,...d.data()})); applyPrices(); if(!s.metadata.fromCache){gotItems=true;maybeMigrate(); offerImport(s.empty);} renderAll(); },()=>{clearTimeout(timer);status("Данные недоступны в этом просмотре.");});
+  db.collection("ops").onSnapshot(s=>{ ops=s.docs.map(d=>({id:d.id,...d.data()})); if(!s.metadata.fromCache){gotOps=true;maybeMigrate();} renderAll(); },()=>{});
+  db.collection("prices").onSnapshot(s=>{ prices=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])); applyPrices(); renderAll(); },()=>{});
+  db.doc("settings/shop").onSnapshot(s=>{ settings=s.exists?(s.data()||{}):{}; renderAll(); },()=>{});
+}
+setView(view);
+setMode("shop");
+(async()=>{
+  const cl=window.claude; if(!cl||!cl.use) return;
+  const user=await cl.use("user"); if(!user) return;
+  if(await user.isOwner()||await user.canEdit()) role="owner";
+  else {
+    const dw=await user.can("data.write");
+    if(dw===true) role="cashier";
+    else if(dw===null){ db=await cl.use("db"); if(!db) return; try{ const t=await db.collection("items").limit(1).get(); if(t.empty) return; role="cashier"; }catch(e){ return; } }
+    else return;
+  }
+  isAdmin=true;
+  document.body.classList.toggle("cashier",role==="cashier");
+  buildGrid();
+  setMode(role==="owner"&&lsGet("jk-mode")==="shop"?"shop":"admin");
+  startAdmin();
+})();
+
+/* ---- GitHub: edit the site right from GitHub Pages ---- */
+const GH=(()=>{ const h=location.hostname.match(/^([^.]+)\.github\.io$/i); if(!h) return null; const r=location.pathname.split("/").filter(Boolean)[0]||(h[1]+".github.io"); return {owner:h[1], repo:r, path:"index.html"}; })();
+const GH_TOKEN="jk-gh-token", GH_SYNC="jk-gh-sync";
+async function gh(method, url, token, body){
+  const r=await fetch("https://api.github.com"+url,{method, cache:"no-store", headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})}, body:body?JSON.stringify(body):undefined});
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok){ const e=new Error((j&&j.message)||("HTTP "+r.status)); e.status=r.status; throw e; }
+  return j;
+}
+function b64utf8(str){ const b=new TextEncoder().encode(str); let r=""; for(let i=0;i<b.length;i+=0x8000) r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(r); }
+function ghErr(e){
+  if(!e||!e.status) return "Нет связи с GitHub. Проверьте интернет.";
+  if(e.status===401) return "Токен GitHub не подходит или истёк. Выйдите и войдите заново.";
+  if(e.status===403||e.status===404) return "У токена нет права записи в репозиторий "+GH.repo+".";
+  if(e.status===413||e.status===422) return "Сайт получился слишком большим. Уберите часть фото.";
+  return "GitHub ответил ошибкой: "+e.message;
+}
+async function ghPutFile(html){
+  const token=lsGet(GH_TOKEN), url=`/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+  for(let attempt=0; attempt<2; attempt++){
+    let sha; try{ sha=(await gh("GET", url+"?t="+Date.now(), token)).sha; }catch(e){ if(e.status!==404) throw e; }
+    try{ return await gh("PUT", url, token, {message:"Обновление каталога "+new Date().toLocaleString("ru-RU"), content:b64utf8(html), ...(sha?{sha}:{})}); }
+    catch(e){ if(e.status===409&&attempt===0) continue; throw e; }
+  }
+}
+async function ghPublishShop(btn){
+  if(!lsGet(GH_TOKEN)){ ghLogin(()=>ghPublishShop(btn)); return; }
+  const list=buildCatalogItems();
+  if(!list.length){ status("Сначала добавьте товары: пустой каталог не публикую."); return; }
+  const label=btn?btn.textContent:"";
+  if(btn){ btn.disabled=true; btn.textContent="Публикую…"; }
+  status("Публикую сайт на GitHub…");
+  try{
+    const out=[]; for(const i of list) out.push({...i, photo: await inlinePhoto(i.photo)});
+    const cat={updated:Date.now(), shop:buildShop(), items:out};
+    await ghPutFile(pageSource(cat));
+    CATALOG=cat; lsSet(GH_SYNC, String(cat.updated));
+    closeSheets(); renderAll();
+    status("Готово! Клиенты увидят изменения через 1–2 минуты.");
+  }catch(e){ status(ghErr(e)); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent=label; } }
+}
+function ghSyncFromSite(){
+  /* bring in what's published on the site (first login, or published from another phone) */
+  const last=Number(lsGet(GH_SYNC)||0);
+  if(!(Number(CATALOG.updated)>last)) return;
+  let its=[], pr={}, st={};
+  try{ its=JSON.parse(lsGet("jk-items")||"[]"); pr=JSON.parse(lsGet("jk-prices")||"{}"); st=JSON.parse(lsGet("jk-settings")||"{}"); }catch(e){}
+  const now=Date.now();
+  (CATALOG.items||[]).forEach(c=>{
+    const k=its.findIndex(x=>x.id===c.id);
+    if(k>=0){ const o=its[k]; its[k]={...o, name:c.name, sec:c.sec, cat:c.cat, photo:c.photo||null, price:c.price, priceTs:now}; delete pr[c.id]; if(!c.inStock){ its[k].qty=0; its[k].qtyTs=now; } else if(qtyOf(o,its)<=0){ its[k].qty=1; its[k].qtyTs=now; } }
+    else its.push({id:c.id, name:c.name, sec:c.sec, cat:c.cat||"Без категории", cost:0, price:c.price, qty:c.inStock?1:0, qtyTs:now, priceTs:now, barcode:null, example:false, photo:c.photo||null});
+  });
+  const sh=CATALOG.shop||{}; if(sh.phone||sh.address||sh.hours) st={...st, ...sh};
+  lsSet("jk-items",JSON.stringify(its)); lsSet("jk-prices",JSON.stringify(pr)); lsSet("jk-settings",JSON.stringify(st));
+  lsSet(GH_SYNC, String(CATALOG.updated));
+}
+function qtyOf(it){ let ops=[]; try{ ops=JSON.parse(lsGet("jk-ops")||"[]"); }catch(e){} let q=Number(it.qty)||0; ops.forEach(o=>{ const sg=OPS[o.type]?.sign; if(o.itemId===it.id&&sg&&(o.ts||0)>(Number(it.qtyTs)||0)) q+=sg*(Number(o.qty)||0); }); return q; }
+function ghEnterAdmin(){
+  ghMode=true; role="owner"; isAdmin=true;
+  document.body.classList.remove("cashier");
+  buildGrid();
+  const vf=$("#vForm");
+  if(vf && !$("#v-gh")){
+    const bx=document.createElement("div"); bx.id="v-gh"; bx.className="banner ok"; bx.style.cssText="flex-direction:column;align-items:stretch";
+    const t=document.createElement("span"); t.innerHTML="<b>Витрина на GitHub.</b> Кнопка «Сохранить и обновить витрину» сразу обновляет сайт "+GH.owner+".github.io/"+GH.repo+". Клиенты увидят изменения через 1–2 минуты. Для этого один раз понадобится токен GitHub. Продажи, склад и журнал хранятся только на этом телефоне.";
+    const out=document.createElement("button"); out.type="button"; out.className="btn ghost"; out.textContent="Выйти из админки на этом телефоне";
+    out.textContent="Удалить токен GitHub с этого телефона"; out.hidden=!lsGet(GH_TOKEN); out.id="v-gh-out";
+    out.onclick=()=>{ if(!confirm("Удалить токен? Продажи, товары и журнал останутся.")) return; try{ localStorage.removeItem(GH_TOKEN); }catch(e){} out.hidden=true; status("Токен удалён."); };
+    bx.append(t,out);
+    const old=$("#v-download")?.closest(".banner"); if(old){ old.hidden=true; old.before(bx); } else vf.querySelector(".actions").before(bx);
+  }
+  ghSyncFromSite();
+  startLocal();
+  setMode("admin");
+  status("Продажи и товары сохраняются на этом телефоне.");
+}
+function ghLogin(after){
+  if(!GH) return;
+  let sh=$("#ghSheet");
+  if(!sh){ sh=document.createElement("div"); sh.className="sheet"; sh.id="ghSheet"; sh.hidden=true; sh.innerHTML='<div class="panel"></div>'; sh.addEventListener("click",e=>{ if(e.target===sh) sh.hidden=true; }); $("#app").append(sh); }
+  const p=sh.querySelector(".panel"); p.innerHTML="";
+  const f=document.createElement("form"); f.autocomplete="off"; f.style.cssText="display:flex;flex-direction:column;gap:12px";
+  f.innerHTML='<h2>Токен GitHub</h2><p class="hint">Чтобы обновить сайт, вставьте токен GitHub с правом записи (Contents: Read and write) в репозиторий <b></b>. Он сохранится только на этом телефоне, вводить нужно один раз.</p><label>Токен<input type="password" required placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label><p class="hint" data-msg></p><div class="actions"><div><button type="button" class="btn ghost" data-x>Отмена</button><button type="submit" class="btn">Сохранить</button></div></div>';
+  f.querySelector("p b").textContent=GH.owner+"/"+GH.repo;
+  const inp=f.querySelector("input"), msg=f.querySelector("[data-msg]"), sb=f.querySelector("[type=submit]");
+  f.querySelector("[data-x]").onclick=()=>{ sh.hidden=true; };
+  f.onsubmit=async e=>{
+    e.preventDefault(); const tok=inp.value.trim(); if(!tok) return;
+    sb.disabled=true; msg.textContent="Проверяю…";
+    try{
+      const r=await gh("GET", `/repos/${GH.owner}/${GH.repo}`, tok);
+      if(r.permissions && r.permissions.push===false){ msg.textContent="У этого токена нет права записи в репозиторий."; sb.disabled=false; return; }
+      lsSet(GH_TOKEN, tok); sh.hidden=true; const o=$("#v-gh-out"); if(o) o.hidden=false;
+      if(after) after();
+    }catch(err){ msg.textContent=ghErr(err); sb.disabled=false; }
+  };
+  p.append(f); sh.hidden=false; setTimeout(()=>inp.focus(),30);
+}
+if(GH && !(window.claude&&window.claude.use)) ghEnterAdmin();
+})();
+</script></body></html>
